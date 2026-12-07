@@ -208,3 +208,62 @@ function dsg_theme_enqueue_color_scheme() {
 	);
 }
 add_action( 'wp_enqueue_scripts', 'dsg_theme_enqueue_color_scheme' );
+
+/**
+ * A small "Mar <3" in the browser console, for Mar. Carried over from the
+ * old site. A module runs once per visit, not on every client-side
+ * navigation.
+ *
+ * @return void
+ */
+function dsg_theme_enqueue_mar() {
+	wp_enqueue_script_module(
+		'dsg-theme/mar',
+		get_theme_file_uri( 'assets/js/mar.js' ),
+		array(),
+		wp_get_theme()->get( 'Version' )
+	);
+}
+add_action( 'wp_enqueue_scripts', 'dsg_theme_enqueue_mar' );
+
+/**
+ * The theme's own favicon, so browsers don't show the WordPress "W".
+ *
+ * Skipped when a Site Icon is set in the admin, which then takes over.
+ * favicon.svg is the source; the PNGs and favicon.ico are rendered from it.
+ *
+ * @return void
+ */
+function dsg_theme_print_favicon_links() {
+	if ( has_site_icon() ) {
+		return;
+	}
+	printf(
+		'<link rel="icon" href="%1$s" sizes="32x32">' . "\n" .
+		'<link rel="icon" href="%2$s" type="image/svg+xml">' . "\n" .
+		'<link rel="apple-touch-icon" href="%3$s">' . "\n",
+		esc_url( get_theme_file_uri( 'assets/icons/favicon.ico' ) ),
+		esc_url( get_theme_file_uri( 'assets/icons/favicon.svg' ) ),
+		esc_url( get_theme_file_uri( 'assets/icons/apple-touch-icon.png' ) )
+	);
+}
+add_action( 'wp_head', 'dsg_theme_print_favicon_links', 2 );
+add_action( 'admin_head', 'dsg_theme_print_favicon_links' );
+add_action( 'login_head', 'dsg_theme_print_favicon_links' );
+
+/**
+ * Requests for /favicon.ico (feed readers, old browsers, bookmarks) get the
+ * theme's icon instead of WordPress's default.
+ *
+ * Runs before core's own handler, which would redirect to the "W" logo.
+ *
+ * @return void
+ */
+function dsg_theme_serve_favicon_ico() {
+	if ( has_site_icon() ) {
+		return;
+	}
+	wp_safe_redirect( get_theme_file_uri( 'assets/icons/favicon.ico' ) );
+	exit;
+}
+add_action( 'do_faviconico', 'dsg_theme_serve_favicon_ico', 9 );

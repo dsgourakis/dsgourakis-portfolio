@@ -1,11 +1,3 @@
-/**
- * Editor-only component: shows the block's image with Replace/Remove buttons,
- * or an "Add image" button when there is none.
- *
- * Shared by several blocks. Any folder in src/ without a block.json
- * (like this one) isn't a block. Blocks import from it, and the build
- * bundles the code into each block that uses it.
- */
 import { __ } from '@wordpress/i18n';
 import { MediaUpload, MediaUploadCheck } from '@wordpress/block-editor';
 import { Button } from '@wordpress/components';
@@ -14,9 +6,9 @@ import { EMPTY_IMAGE, imageAttributesFromMedia } from './image';
 
 /**
  * @param {Object}   props
- * @param {string}   props.className     Class for the wrapper, e.g. "wp-block-dsg-stat__media".
- * @param {Object}   props.attributes    The block's attributes (imageId, imageUrl, imageAlt).
- * @param {Function} props.setAttributes The block's setAttributes.
+ * @param {string}   props.className
+ * @param {Object}   props.attributes    imageId, imageUrl, imageAlt.
+ * @param {Function} props.setAttributes
  */
 export default function ImagePicker( {
 	className,

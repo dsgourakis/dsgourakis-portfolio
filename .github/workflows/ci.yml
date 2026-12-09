@@ -1,11 +1,6 @@
-# CI: checks every change. Runs on pushes to feature branches.
-# deploy.yml also calls this workflow before deploying, so main/develop are checked there.
-#
-# Pull requests are not checked separately: the branch was already checked
-# when it was pushed, and checking the same code again only adds waiting.
-#
-# Only the checks for the kind of files that changed run (PHP, JS, CSS).
-# A change to the workflows, or a manual run, checks everything.
+# Runs on feature-branch pushes; deploy.yml calls it for main/develop.
+# PRs aren't checked separately since the branch push already was.
+# Only checks matching the changed file types run.
 name: CI
 
 on:

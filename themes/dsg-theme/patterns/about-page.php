@@ -7,13 +7,9 @@
  * Block Types: core/post-content
  * Description: Bio with quick facts, results in numbers, the tech stack and an experience timeline. For the About page, whose template adds the big heading above.
  *
- * Facts come from the CV. Once inserted, everything is normal blocks,
- * edited in the page editor.
- *
  * @package DSG\Theme
  */
 
-// Tech Stack cards: label => chips.
 $dsg_theme_stacks = array(
 	__( 'CMS & e-commerce', 'dsg-theme' )    => array( 'WordPress', 'Gutenberg blocks', 'WooCommerce', 'ACF' ),
 	__( 'Front-end', 'dsg-theme' )           => array( 'JavaScript (ES6+)', 'HTML5', 'Modern CSS', 'SCSS', 'Responsive design' ),
@@ -22,7 +18,7 @@ $dsg_theme_stacks = array(
 	__( 'Tools & workflow', 'dsg-theme' )    => array( 'Git', 'WP-CLI', 'GitHub Actions', 'Claude', 'GitHub Copilot' ),
 );
 
-// Experience, newest first: years, role, where, one line (optional).
+// Newest first: years, role, where, optional summary.
 $dsg_theme_jobs = array(
 	array( '2025 — now', __( 'Senior WordPress Developer', 'dsg-theme' ), 'WildWildWeb.gr · ' . __( 'Remote', 'dsg-theme' ), __( 'Lead custom WordPress and WooCommerce builds, mentor junior developers, and look after performance, security and accessibility across client sites.', 'dsg-theme' ) ),
 	array( '2020 — 2025', __( 'Freelance WordPress Developer', 'dsg-theme' ), __( 'Remote', 'dsg-theme' ), __( 'Over 15 projects end to end, from requirements to launch and support: block-based themes, ACF, analytics and UX improvements.', 'dsg-theme' ) ),
@@ -97,7 +93,6 @@ $dsg_theme_jobs = array(
 	<div class="wp-block-group about-stack">
 		<?php
 		foreach ( $dsg_theme_stacks as $dsg_theme_label => $dsg_theme_items ) :
-			// Block attributes as JSON, escaped the way the editor does.
 			$dsg_theme_attributes = serialize_block_attributes(
 				array(
 					'label' => $dsg_theme_label,

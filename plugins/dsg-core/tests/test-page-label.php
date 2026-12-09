@@ -7,9 +7,7 @@
 
 use DSG\Core\Blocks\PageLabel;
 
-/**
- * The "// slug" label above page titles.
- */
+/** PageLabel binding source. */
 class Test_Page_Label extends WP_UnitTestCase {
 
 	public function test_source_is_registered() {

@@ -1,6 +1,6 @@
 <?php
 /**
- * Tidies the sitemap WordPress builds at /wp-sitemap.xml.
+ * Core sitemap adjustments.
  *
  * @package DSG\Core
  */
@@ -8,13 +8,8 @@
 namespace DSG\Core\Seo;
 
 /**
- * The sitemap should list only the pages worth finding:
- * - no author pages (a one-person site, and they'd show the admin's username),
- * - no Posts section while the blog has no posts,
- * - no pages with "Hide from search engines" ticked.
- *
- * Technologies have no pages (the taxonomy isn't public), so WordPress
- * already leaves them out.
+ * Removes author pages (they leak the admin username), an empty Posts
+ * section and noindexed posts from the core sitemap.
  */
 class Sitemap {
 

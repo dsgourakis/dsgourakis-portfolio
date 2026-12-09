@@ -1,6 +1,6 @@
 <?php
 /**
- * Site-wide SEO settings: Settings > General > "Search & sharing".
+ * Site-wide SEO settings under Settings > General.
  *
  * @package DSG\Core
  */
@@ -8,9 +8,7 @@
 namespace DSG\Core\Seo;
 
 /**
- * The few things search engines need that no post holds:
- * who the site is about (job title, social profiles), the Work page's
- * description and the share image used when a page has none.
+ * Site-wide SEO settings.
  */
 class Settings {
 
@@ -19,9 +17,6 @@ class Settings {
 	public const WORK_DESCRIPTION = 'dsg_seo_work_description';
 	public const DEFAULT_IMAGE    = 'dsg_seo_default_image';
 
-	/**
-	 * Settings section ID.
-	 */
 	private const SECTION = 'dsg_seo';
 
 	/**
@@ -35,7 +30,7 @@ class Settings {
 	}
 
 	/**
-	 * Register the options. On "init" so the REST API knows them too.
+	 * Register the options. On init, not admin_init, so REST sees them.
 	 *
 	 * @return void
 	 */
@@ -190,7 +185,7 @@ class Settings {
 				'post_type'      => 'attachment',
 				'post_mime_type' => 'image',
 				'post_status'    => 'inherit',
-				'posts_per_page' => 100, // The newest 100 images; plenty for a portfolio.
+				'posts_per_page' => 100,
 				'orderby'        => 'date',
 				'order'          => 'DESC',
 			)

@@ -15,20 +15,12 @@ class Project {
 	public const POST_TYPE = 'dsg_project';
 	public const TAXONOMY  = 'dsg_technology';
 
-	/**
-	 * The order Projects are listed in everywhere: the "Order" field first
-	 * (lowest first), then newest first. Used by the Project Grid and
-	 * Next Project blocks.
-	 */
 	public const ORDERBY = array(
 		'menu_order' => 'ASC',
 		'date'       => 'DESC',
 	);
 
-	/**
-	 * Project details, shown in the "Project details" sidebar panel and by
-	 * the Project Meta block. Key => sanitize callback.
-	 */
+	// Text details shown by the Project Meta block: key => sanitize callback.
 	public const META = array(
 		'dsg_agency'   => 'sanitize_text_field',
 		'dsg_year'     => 'sanitize_text_field',
@@ -36,19 +28,8 @@ class Project {
 		'dsg_live_url' => 'esc_url_raw',
 	);
 
-	/**
-	 * A screenshot of the live site's homepage (attachment ID), picked in the
-	 * "Project details" panel. Kept apart from META because it is an image,
-	 * not a text detail shown by the Project Meta block.
-	 */
 	public const SCREENSHOT_META = 'dsg_screenshot';
 
-	/**
-	 * "Featured project" checkbox in the "Project details" panel. A featured
-	 * Project gets the large, full-row card when it is the first card shown
-	 * (see project-card/style.scss), so a filtered list never promotes a
-	 * Project just because it happens to come first.
-	 */
 	public const FEATURED_META = 'dsg_featured';
 
 	/**
@@ -82,18 +63,15 @@ class Project {
 				'has_archive'  => 'portfolio',
 				'rewrite'      => array( 'slug' => 'portfolio' ),
 				'menu_icon'    => 'dashicons-portfolio',
-				'show_in_rest' => true, // Required for the block editor.
-				// page-attributes adds the "Order" field, used to sort the Project Grid.
+				'show_in_rest' => true,
+				// page-attributes provides the menu_order used for sorting.
 				'supports'     => array( 'title', 'editor', 'excerpt', 'thumbnail', 'custom-fields', 'page-attributes' ),
 			)
 		);
 	}
 
 	/**
-	 * Register the Technology taxonomy (PHP, React, WooCommerce...).
-	 *
-	 * Technologies label Projects and filter the Portfolio page;
-	 * they have no pages of their own.
+	 * Register the Technology taxonomy. Used only for ?tech= filtering, so no archives.
 	 *
 	 * @return void
 	 */
@@ -106,14 +84,12 @@ class Project {
 					'name'          => __( 'Technologies', 'dsg-core' ),
 					'singular_name' => __( 'Technology', 'dsg-core' ),
 				),
-				// No public pages: technologies are only used as filters on the
-				// Portfolio page (the Project Grid's ?tech= links), not as archives.
 				'public'             => false,
 				'publicly_queryable' => false,
 				'rewrite'            => false,
 				'query_var'          => false,
 				'show_ui'            => true,
-				'show_in_rest'       => true, // The editor's Technologies panel.
+				'show_in_rest'       => true,
 				'show_admin_column'  => true,
 				'show_in_nav_menus'  => false,
 				'show_tagcloud'      => false,
@@ -123,10 +99,7 @@ class Project {
 	}
 
 	/**
-	 * Register the project details (agency, year, role, live site) and the screenshot.
-	 *
-	 * The show_in_rest flag lets the block editor read and save them; the editor
-	 * panel lives in src/project-meta/.
+	 * Register project meta. The editor panel lives in src/project-meta/.
 	 *
 	 * @return void
 	 */
@@ -198,7 +171,7 @@ class Project {
 			array(
 				'post_type'           => self::POST_TYPE,
 				'post_status'         => 'publish',
-				'posts_per_page'      => 100, // Plenty for a portfolio; keeps the query bounded.
+				'posts_per_page'      => 100,
 				'orderby'             => self::ORDERBY,
 				'ignore_sticky_posts' => true,
 				'no_found_rows'       => true,
@@ -208,7 +181,7 @@ class Project {
 
 		$position = array_search( $project_id, $ids, true );
 
-		// Not in the list (e.g. a draft being previewed): suggest the first one.
+		// E.g. a draft being previewed.
 		if ( false === $position ) {
 			return (int) ( $ids[0] ?? 0 );
 		}
@@ -221,17 +194,11 @@ class Project {
 	}
 
 	/**
-	 * A Project shown as a Project Card block.
-	 *
-	 * Used by the Project Grid and Next Project blocks, so every card on
-	 * the site comes from the same markup (project-card/render.php, which
-	 * escapes its output).
+	 * Render a Project as a Project Card block.
 	 *
 	 * @param \WP_Post  $project  The Project.
-	 * @param bool|null $featured Show it as featured. Null (the default)
-	 *                            uses the Project's own "Featured" checkbox.
-	 * @param bool      $priority Load the image right away, at high priority:
-	 *                            for the first card, likely above the fold.
+	 * @param bool|null $featured Null uses the Project's own setting.
+	 * @param bool      $priority Eager, high-priority image (above the fold).
 	 * @return string Card HTML.
 	 */
 	public static function render_card( \WP_Post $project, ?bool $featured = null, bool $priority = false ): string {

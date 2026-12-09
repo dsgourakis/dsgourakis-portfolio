@@ -1,6 +1,3 @@
-/**
- * Jest unit tests. Run with: npm run test:js
- */
 import {
 	addItem,
 	updateItem,

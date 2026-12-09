@@ -1,6 +1,3 @@
-/**
- * Unit tests for the "Search & sharing" panel helpers.
- */
 import { fallback, lengthStatus, plainText } from '../utils';
 
 describe( 'plainText', () => {

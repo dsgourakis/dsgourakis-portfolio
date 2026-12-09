@@ -1,26 +1,16 @@
 /**
- * Light/dark toggle (the button printed by dsg-core's dsg/header-actions block).
- *
- * Until the visitor clicks it, the site follows their system setting
- * (prefers-color-scheme), including when that changes while the page is
- * open. A click saves their choice in localStorage, and that wins from then
- * on. Dark is the fallback. Light sets data-theme="light" on <html>, which
- * swaps in the light palette (see functions.php). An inline script in
- * <head> picks the scheme on each page load before anything is painted.
- *
- * The button ships with `hidden`, so visitors without JavaScript never see
- * a button that does nothing.
+ * Light/dark toggle. Follows the system setting until the visitor picks one,
+ * which is saved in localStorage. The initial scheme is set by an inline
+ * <head> script in functions.php.
  */
 
-// Same key as DSG_THEME_SCHEME_KEY in functions.php.
+// Must match DSG_THEME_SCHEME_KEY in functions.php.
 const KEY = 'dsg-color-scheme';
 const BUTTONS = '.color-scheme-toggle';
 const root = document.documentElement;
 const systemLight = window.matchMedia( '(prefers-color-scheme: light)' );
 
 /**
- * The scheme on screen right now.
- *
  * @return {'light'|'dark'} The current scheme.
  */
 function current() {
@@ -28,9 +18,7 @@ function current() {
 }
 
 /**
- * Show a scheme and update every toggle's state to match.
- *
- * @param {'light'|'dark'} scheme Scheme to show.
+ * @param {'light'|'dark'} scheme
  */
 function apply( scheme ) {
 	root.dataset.theme = scheme;
@@ -40,8 +28,6 @@ function apply( scheme ) {
 }
 
 /**
- * The choice saved by a click, if any.
- *
  * @return {string|null} 'light', 'dark' or null.
  */
 function saved() {
@@ -53,9 +39,7 @@ function saved() {
 }
 
 /**
- * Remember the choice. Fails quietly where storage is blocked.
- *
- * @param {'light'|'dark'} scheme Scheme to save.
+ * @param {'light'|'dark'} scheme
  */
 function save( scheme ) {
 	try {
@@ -74,14 +58,13 @@ document.querySelectorAll( BUTTONS ).forEach( ( button ) => {
 
 apply( current() );
 
-// No choice made yet: follow the system setting when it changes.
 systemLight.addEventListener( 'change', () => {
 	if ( ! saved() ) {
 		apply( systemLight.matches ? 'light' : 'dark' );
 	}
 } );
 
-// Keep other open tabs of the site in step.
+// Sync other tabs.
 window.addEventListener( 'storage', ( event ) => {
 	if ( event.key === KEY ) {
 		apply( event.newValue === 'light' ? 'light' : 'dark' );

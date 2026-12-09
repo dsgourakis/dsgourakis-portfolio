@@ -1,6 +1,6 @@
 <?php
 /**
- * Registers every custom block found in build/.
+ * Block registration.
  *
  * @package DSG\Core
  */
@@ -8,8 +8,7 @@
 namespace DSG\Core\Blocks;
 
 /**
- * Each folder in build/ with a block.json is registered automatically,
- * so a new block only needs a new folder in src/.
+ * Registers every block.json found in build/.
  */
 class Blocks {
 
@@ -34,9 +33,9 @@ class Blocks {
 	}
 
 	/**
-	 * Return the absolute paths of all built block folders.
+	 * Absolute paths of all built block folders.
 	 *
-	 * @param string|null $build_dir Folder to scan. Defaults to the plugin's build/ folder.
+	 * @param string|null $build_dir Folder to scan. Defaults to build/.
 	 * @return string[]
 	 */
 	public static function block_folders( ?string $build_dir = null ): array {

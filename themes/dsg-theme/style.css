@@ -13,14 +13,8 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: dsg-theme
 */
 
-/*
- * Most styling belongs in theme.json. Keep this file for the few things
- * theme.json cannot express yet.
- */
+/* Only what theme.json can't express. */
 
-/*
- * No automatic gap between the header, <main> and the footer.
- */
 .wp-site-blocks > * {
 	margin-block-start: 0;
 }
@@ -29,25 +23,19 @@ Text Domain: dsg-theme
 	margin-block-start: 0;
 }
 
-/* Visible focus outline for keyboard users on every interactive element. */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
 	outline: 3px solid var(--wp--preset--color--accent);
 	outline-offset: 3px;
 }
 
-/*
- * Button styles. Here rather than theme.json because they need hover
- * states, and core's own outline CSS would otherwise win on hover.
- */
+/* Buttons live here for hover states, where core's outline CSS would win. */
 
-/* Outline: accent border and text; fills with the accent on hover. */
 .wp-block-button.is-style-outline > .wp-block-button__link {
 	background-color: transparent;
 	border-color: var(--wp--preset--color--accent);
 	color: var(--wp--preset--color--accent);
 }
 
-/* Text link: same type as a button, without the box. */
 .wp-block-button.is-style-text > .wp-block-button__link {
 	padding-left: 0.625rem;
 	padding-right: 0.625rem;
@@ -68,10 +56,6 @@ Text Domain: dsg-theme
 	color: var(--wp--preset--color--contrast);
 }
 
-/*
- * In-page links (like "See work ↓") glide to their section instead of jumping.
- * Only for people who haven't asked their system for less motion.
- */
 @media (prefers-reduced-motion: no-preference) {
 
 	html {
@@ -79,17 +63,11 @@ Text Domain: dsg-theme
 	}
 }
 
-/* Leave a little space above a section when a link scrolls to it. */
 [id] {
 	scroll-margin-top: var(--wp--preset--spacing--50);
 }
 
-/*
- * Header: "D.S" logo and the pill menu (parts/header.html). The row on the
- * right (menu, Resume button, toggle) is the dsg/header-actions block in
- * dsg-core; its layout and the Resume button's look are in that block's
- * style.scss.
- */
+/* Header */
 
 .site-logo {
 	font-size: var(--wp--preset--font-size--large);
@@ -103,18 +81,9 @@ Text Domain: dsg-theme
 }
 
 /*
- * Pill menu. On screens 782px and up (below that, dsg/header-actions shows
- * the phone menu instead), the links sit in a rounded bar and a highlight
- * slides under the current one.
- *
- * The highlight (.dsg-nav-pill) is printed and positioned by the dsg-core
- * plugin (assets/client-navigation/), which passes its place and size as
- * --pill-x/y/w/h. Without JavaScript, the current link gets its own
- * background instead.
- *
- * The Navigation block has no overlay of its own ("overlayMenu": "never"),
- * so the bar is the <nav> itself. "nav." because the block copies the
- * class onto the inner <ul> too.
+ * Pill menu (782px+). dsg-core positions .dsg-nav-pill via --pill-x/y/w/h;
+ * without JS the current link gets its own background. "nav." because the
+ * block copies the class onto the inner <ul> too.
  */
 @media (min-width: 782px) {
 
@@ -130,7 +99,7 @@ Text Domain: dsg-theme
 		gap: 0;
 	}
 
-	/* position: relative paints the link text above the highlight. */
+	/* Paints the text above the pill. */
 	.dsg-pill-nav .wp-block-navigation-item__content {
 		position: relative;
 		min-width: 5.25rem;
@@ -139,7 +108,6 @@ Text Domain: dsg-theme
 		text-align: center;
 	}
 
-	/* No JavaScript: the current link carries the highlight itself. */
 	.dsg-pill-nav .current-menu-item > .wp-block-navigation-item__content {
 		background-color: var(--wp--preset--color--border);
 	}
@@ -171,14 +139,8 @@ Text Domain: dsg-theme
 	}
 }
 
-/*
- * Light/dark toggle. The button is printed by dsg-core's dsg/header-actions
- * block; its script is assets/js/color-scheme.js.
- * Dark is the default; the light palette is swapped in by functions.php
- * when <html> has data-theme="light".
- */
+/* Light/dark toggle (script: assets/js/color-scheme.js) */
 
-/* Scrollbars and form controls follow the scheme too. */
 :root {
 	color-scheme: dark;
 }
@@ -207,7 +169,6 @@ Text Domain: dsg-theme
 	color: var(--wp--preset--color--accent);
 }
 
-/* Shown by the script; without JavaScript it would do nothing. */
 .color-scheme-toggle[hidden] {
 	display: none;
 }
@@ -222,10 +183,7 @@ Text Domain: dsg-theme
 	display: block;
 }
 
-/*
- * New page content fades up after a client-side page change.
- * After a Portfolio filter change, only the cards do.
- */
+/* Entrance animation after client-side navigation. */
 main.is-entering,
 .wp-block-dsg-project-grid__items.is-entering {
 	animation: dsg-page-enter 0.4s var(--wp--custom--easing) both;
@@ -239,7 +197,6 @@ main.is-entering,
 	}
 }
 
-/* Respect users who ask for less motion. */
 @media (prefers-reduced-motion: reduce) {
 
 	*,
@@ -251,20 +208,13 @@ main.is-entering,
 	}
 }
 
-/*
- * Footer: the contact card and the copyright bar (parts/footer.html).
- * The form itself is the dsg/contact-form block, styled by the plugin.
- *
- * The card's classes are shared with the Contact page's card
- * (.contact-card, patterns/contact-page.php), so both look the same.
- */
+/* Footer. .contact-card is shared with the Contact page. */
 
 .site-footer {
 	padding-top: var(--wp--preset--spacing--70);
 	padding-bottom: var(--wp--preset--spacing--50);
 }
 
-/* The card: intro on the left, the form on the right; stacks when narrow. */
 .site-footer__contact,
 .contact-card {
 	gap: clamp(2rem, 5vw, 3rem);
@@ -280,11 +230,7 @@ main.is-entering,
 	gap: 1.125rem;
 }
 
-/*
- * Resets the headings' and paragraphs' own margins. It doesn't fight the
- * ":root :is(.is-layout-flow…) > *" rule near the top: both set
- * margin-block-start to 0, so the order/specificity warning is harmless.
- */
+/* Same value as the global margin reset, so the specificity warning is moot. */
 /* stylelint-disable-next-line no-descending-specificity */
 .site-footer__intro > * {
 	margin: 0;
@@ -296,7 +242,7 @@ main.is-entering,
 	line-height: 1;
 }
 
-/* The text color format saves a <mark>; drop the browser's yellow. */
+/* The text color format saves a <mark>. */
 .site-footer__intro mark {
 	background: none;
 }
@@ -327,33 +273,22 @@ main.is-entering,
 	margin: 0;
 }
 
-/*
- * Pushed to the far right; the rest of the bar stays together on the left.
- * "#top" scrolls to the top of the page without needing an element with that
- * id (HTML spec), and hash links are left alone by the client-side router.
- */
+/* "#top" needs no matching id, and the router ignores hash links. */
 .site-footer__top {
 	margin-left: auto;
 }
 
-/*
- * Decoration, like the hero's code tags.
- * `/ ""` hides it from screen readers.
- */
+/* Empty alt text hides it from screen readers. */
 .site-footer__bar::before {
 	content: "</body>" / "";
 	opacity: 0.6;
 }
 
-/*
- * Page header on secondary pages (parts/page-header.html):
- * mono "// label", big title, muted lead. Same look as the homepage sections.
- */
+/* Page header (parts/page-header.html) */
 
 /*
- * The global "no margins" rule at the top also removes the header's block
- * gap, so space the lines here. :root matches that rule's specificity,
- * and coming later wins.
+ * The global margin reset removes the block gap here too; :root matches its
+ * specificity and wins by coming later.
  */
 :root .site-page-header > * {
 	margin-block-end: 0;
@@ -374,7 +309,6 @@ main.is-entering,
 	color: var(--wp--preset--color--accent);
 }
 
-/* Nothing bound (no slug): drop the empty line. */
 .site-page-header__label:empty {
 	display: none;
 }
@@ -384,20 +318,12 @@ main.is-entering,
 	line-height: 1;
 }
 
-/*
- * Contact page: its own card holds the form, so the footer's card is hidden.
- * data-page comes from dsg-core (ClientNavigation) and updates on every
- * client-side page change, since <main> is swapped.
- */
+/* Contact page has its own form card. data-page is set by ClientNavigation. */
 main[data-page="contact"] ~ * .site-footer__contact {
 	display: none;
 }
 
-/*
- * Single project (templates/single-dsg_project.html): back link, title,
- * details strip, cover image, then the write-up beside a sticky
- * "Built with" card, and the next project at the end.
- */
+/* Single project */
 
 .project-back a {
 	text-decoration: none;
@@ -413,12 +339,8 @@ main[data-page="contact"] ~ * .site-footer__contact {
 }
 
 /*
- * Long-form text: the theme removes block margins everywhere (top of
- * this file), so the write-up gets its own rhythm back. Headings get
- * more room above than below, so they group with what follows.
- *
- * (The order warning below compares these with the page header rules;
- * they match different elements, so it doesn't apply.)
+ * Restore vertical rhythm for long-form text. The specificity warning
+ * compares against page header rules that target different elements.
  */
 /* stylelint-disable-next-line no-descending-specificity */
 .project-layout .project-content > * + * {
@@ -433,7 +355,6 @@ main[data-page="contact"] ~ * .site-footer__contact {
 	margin-block-start: 0;
 }
 
-/* Heading + section header: the text right after sits close. */
 .project-layout .project-content > :is(h2, h3, .wp-block-dsg-section-header) + * {
 	margin-block-start: var(--wp--preset--spacing--30);
 }
@@ -442,7 +363,6 @@ main[data-page="contact"] ~ * .site-footer__contact {
 	max-width: 68ch;
 }
 
-/* The "Built with" card follows the reader down the page on wide screens. */
 @media (min-width: 782px) {
 
 	.project-aside > * {
@@ -451,22 +371,18 @@ main[data-page="contact"] ~ * .site-footer__contact {
 	}
 }
 
-/*
- * Contact page (templates/page-contact.html, patterns/contact-page.php).
- * The card itself shares the footer card's styles (.contact-card).
- */
+/* Contact page */
 
 /* stylelint-disable-next-line no-descending-specificity */
 .contact-card__intro > * {
 	margin: 0;
 }
 
-/* The text color format saves a <mark>; drop the browser's yellow. */
+/* The text color format saves a <mark>. */
 .site-page-header mark {
 	background: none;
 }
 
-/* "Available for new projects", with a green dot. */
 .contact-status {
 	display: inline-flex;
 	align-items: center;
@@ -488,7 +404,6 @@ main[data-page="contact"] ~ * .site-footer__contact {
 	box-shadow: 0 0 0 4px rgba(62, 207, 142, 0.2);
 }
 
-/* "// email" mono label on its own line, the detail below it. */
 .contact-detail__label {
 	display: block;
 	margin-bottom: 0.25rem;
@@ -497,12 +412,11 @@ main[data-page="contact"] ~ * .site-footer__contact {
 	color: var(--wp--preset--color--muted);
 }
 
-/* The first detail sits a little further from the text above it. */
 .contact-card__intro > .contact-detail:first-of-type {
 	margin-block-start: var(--wp--preset--spacing--20);
 }
 
-/* FAQ: each question is a surface card that opens in place. */
+/* FAQ */
 .contact-faq .wp-block-details {
 	border: 1px solid var(--wp--preset--color--border);
 	border-radius: var(--wp--custom--radius--card);
@@ -528,7 +442,6 @@ main[data-page="contact"] ~ * .site-footer__contact {
 	display: none;
 }
 
-/* "+" that turns into "−" when open. Decoration only. */
 .contact-faq summary::after {
 	content: "+" / "";
 	font-family: var(--wp--preset--font-family--mono);
@@ -546,12 +459,8 @@ main[data-page="contact"] ~ * .site-footer__contact {
 	color: var(--wp--preset--color--muted);
 }
 
-/*
- * About page (templates/page-about.html, patterns/about-page.php).
- * Quick facts reuse the Contact page's .contact-detail rows.
- */
+/* About page */
 
-/* Bio on the left, quick-facts card on the right; stacks when narrow. */
 .about-intro {
 	gap: clamp(2rem, 5vw, 4rem);
 }
@@ -576,8 +485,6 @@ main[data-page="contact"] ~ * .site-footer__contact {
 	margin: 0;
 }
 
-/* Section title, then its content. Matches different elements from the
-   page header rule the order warning compares it with. */
 /* stylelint-disable-next-line no-descending-specificity */
 .about-section > .wp-block-dsg-section-header + * {
 	margin-block-start: var(--wp--preset--spacing--40);
@@ -587,11 +494,7 @@ main[data-page="contact"] ~ * .site-footer__contact {
 	gap: var(--wp--preset--spacing--30);
 }
 
-/*
- * Wide screens: five cards as a row of three and a row of two, both full
- * width, instead of four plus one on its own. Six columns: the first
- * three cards take two each, the last two take three each.
- */
+/* Five cards as 3 + 2 on a six-column grid, instead of 4 + 1. */
 @media (min-width: 1100px) {
 
 	.about-stack:has(> :nth-child(5):last-child) {
@@ -607,10 +510,7 @@ main[data-page="contact"] ~ * .site-footer__contact {
 	}
 }
 
-/*
- * Experience: one row per job, years on the left in mono, the role and
- * details on the right, with a line between rows. Stacks on phones.
- */
+/* Experience */
 .about-timeline__item {
 	display: grid;
 	grid-template-columns: 11rem minmax(0, 1fr);

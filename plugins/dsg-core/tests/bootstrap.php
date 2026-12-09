@@ -1,9 +1,6 @@
 <?php
 /**
- * PHPUnit bootstrap: loads the WordPress test framework, then this plugin.
- *
- * Runs inside the wp-env "tests-cli" container, where WP_TESTS_DIR points to
- * the WordPress test library and a separate test database is ready.
+ * PHPUnit bootstrap. Runs inside the wp-env tests-cli container.
  *
  * @package DSG\Core
  */
@@ -18,12 +15,10 @@ if ( ! file_exists( $dsg_core_tests_dir . '/includes/functions.php' ) ) {
 	exit( 1 );
 }
 
-// The test library needs the PHPUnit Polyfills, installed by Composer in the repo root.
 define( 'WP_TESTS_PHPUNIT_POLYFILLS_PATH', dirname( __DIR__, 3 ) . '/vendor/yoast/phpunit-polyfills' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Name required by the WP test library.
 
 require_once $dsg_core_tests_dir . '/includes/functions.php';
 
-// Load the plugin before WordPress finishes loading, like a must-use plugin.
 tests_add_filter(
 	'muplugins_loaded',
 	static function () {

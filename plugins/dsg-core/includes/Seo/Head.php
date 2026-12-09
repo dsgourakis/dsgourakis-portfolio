@@ -10,9 +10,8 @@ namespace DSG\Core\Seo;
 use DSG\Core\PostTypes\Project;
 
 /**
- * Prints what search results and link previews show. The values come
- * from Context. WordPress itself still prints <title> (block themes get
- * it automatically) and the canonical link on single pages.
+ * Prints meta tags from Context. WordPress still prints <title> and the
+ * canonical link on singular pages.
  */
 class Head {
 
@@ -23,18 +22,12 @@ class Head {
 	 */
 	public function register_hooks(): void {
 		add_filter( 'document_title_parts', array( $this, 'title_parts' ) );
-		// Right after <title> (priority 1), before styles and scripts.
+		// Right after <title> (priority 1).
 		add_action( 'wp_head', array( $this, 'print_tags' ), 2 );
 	}
 
 	/**
-	 * Set the browser tab and search result title.
-	 *
-	 * - Home: "Site name – Tagline", or the front page's SEO title on its own.
-	 * - Pages and Projects: the SEO title, if set, instead of the post title.
-	 * - /portfolio/: "Work" instead of the post type's name ("Projects").
-	 *
-	 * WordPress adds " – Site name" after the title on every page but the home page.
+	 * Apply SEO titles and the "Work" archive title to the document title.
 	 *
 	 * @param array $parts Title parts: title, page, tagline, site.
 	 * @return array
@@ -82,7 +75,7 @@ class Head {
 			self::meta( 'name', 'description', $description );
 		}
 
-		// WordPress prints the canonical link on single pages only.
+		// Core only handles singular pages.
 		if ( $url && ! is_singular() ) {
 			printf( '<link rel="canonical" href="%s" />' . "\n", esc_url( $url ) );
 		}
@@ -113,7 +106,7 @@ class Head {
 			}
 		}
 
-		// The big preview needs a big image; a small one (the Site Icon) gets the compact card.
+		// Small images (e.g. the site icon) get the compact card.
 		$large = $image && $image['width'] >= 600;
 		self::meta( 'name', 'twitter:card', $large ? 'summary_large_image' : 'summary' );
 	}
@@ -121,7 +114,7 @@ class Head {
 	/**
 	 * Print one <meta> tag.
 	 *
-	 * @param string $attribute "name" or "property" (Open Graph uses "property").
+	 * @param string $attribute "name" or "property".
 	 * @param string $key       The tag's name.
 	 * @param string $content   The tag's value.
 	 * @return void

@@ -1,15 +1,9 @@
-/**
- * Pure helpers for editing the list of chips. Each one returns a NEW array
- * and never changes the one passed in: React (and setAttributes) only notice
- * a change when they get a different array.
- */
+/** Immutable list helpers: setAttributes needs a new array to notice a change. */
 
 /**
- * Add an item to the end of the list.
- *
- * @param {string[]} items Current items.
- * @param {string}   value Text typed by the user.
- * @return {string[]} New list. Unchanged if the value is empty or already there.
+ * @param {string[]} items
+ * @param {string}   value
+ * @return {string[]} Unchanged if empty or already present.
  */
 export function addItem( items, value ) {
 	const item = value.trim();
@@ -22,11 +16,9 @@ export function addItem( items, value ) {
 }
 
 /**
- * Replace the item at `index`.
- *
- * @param {string[]} items Current items.
- * @param {number}   index Position to change.
- * @param {string}   value New text.
+ * @param {string[]} items
+ * @param {number}   index
+ * @param {string}   value
  * @return {string[]} New list.
  */
 export function updateItem( items, index, value ) {
@@ -34,10 +26,8 @@ export function updateItem( items, index, value ) {
 }
 
 /**
- * Remove the item at `index`.
- *
- * @param {string[]} items Current items.
- * @param {number}   index Position to remove.
+ * @param {string[]} items
+ * @param {number}   index
  * @return {string[]} New list.
  */
 export function removeItem( items, index ) {
@@ -45,12 +35,10 @@ export function removeItem( items, index ) {
 }
 
 /**
- * Move the item at `from` to position `to`.
- *
- * @param {string[]} items Current items.
- * @param {number}   from  Current position.
- * @param {number}   to    New position.
- * @return {string[]} New list. Unchanged if either position is out of range.
+ * @param {string[]} items
+ * @param {number}   from
+ * @param {number}   to
+ * @return {string[]} Unchanged if out of range.
  */
 export function moveItem( items, from, to ) {
 	if ( from < 0 || to < 0 || from >= items.length || to >= items.length ) {
@@ -65,9 +53,7 @@ export function moveItem( items, from, to ) {
 }
 
 /**
- * Drop empty entries (e.g. a chip whose text was deleted in the sidebar).
- *
- * @param {string[]} items Current items.
+ * @param {string[]} items
  * @return {string[]} Trimmed, non-empty items.
  */
 export function cleanItems( items ) {

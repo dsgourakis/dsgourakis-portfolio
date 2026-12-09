@@ -1,10 +1,4 @@
-/**
- * Build config: the @wordpress/scripts default, plus entries that aren't blocks.
- *
- * The default finds blocks by their block.json. The "Search & sharing"
- * editor panel (plugins/dsg-core/src/seo-panel) is not a block, so it is
- * added here and built to build/seo-panel/index.js (+ index.asset.php).
- */
+/** Adds non-block entries (the SEO editor panel) to the default config. */
 const path = require( 'path' );
 const defaultConfig = require( '@wordpress/scripts/config/webpack.config' );
 

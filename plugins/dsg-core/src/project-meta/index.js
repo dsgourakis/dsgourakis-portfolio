@@ -1,10 +1,4 @@
-/**
- * Project Details block + the "Project details" sidebar panel.
- *
- * Dynamic block: the frontend HTML comes from render.php, so `save`
- * returns null. The values are post meta, edited in the sidebar panel
- * (panel.js), not block attributes, so every Project page shows its own.
- */
+/** Registers the Project Details block and the sidebar panel. */
 import { registerBlockType } from '@wordpress/blocks';
 import { registerPlugin } from '@wordpress/plugins';
 

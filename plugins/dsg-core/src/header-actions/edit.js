@@ -1,10 +1,3 @@
-/**
- * What the block looks like inside the editor.
- *
- * The menu is a real, editable Navigation block. The Resume button and the
- * toggle are previews only: their frontend markup, and the phone menu, come
- * from render.php. The email shown in the phone menu is set in the sidebar.
- */
 import { __ } from '@wordpress/i18n';
 import {
 	InspectorControls,
@@ -13,13 +6,12 @@ import {
 } from '@wordpress/block-editor';
 import { PanelBody, TextControl } from '@wordpress/components';
 
-// Exactly one Navigation block, which can't be moved or removed.
 const TEMPLATE = [
 	[
 		'core/navigation',
 		{
 			className: 'dsg-pill-nav',
-			// The phone menu is this block's own (see render.php).
+			// render.php provides its own mobile menu.
 			overlayMenu: 'never',
 			layout: { type: 'flex', justifyContent: 'right' },
 		},

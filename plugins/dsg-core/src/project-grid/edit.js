@@ -1,13 +1,3 @@
-/**
- * What the block looks like inside the editor.
- *
- * React concepts used here:
- * - useSelect reads from the editor's data store (core-data). The first call
- *   triggers a REST request; when the data arrives the component re-renders.
- * - The preview uses the same class names as the Project Card's render.php,
- *   so the card styles (numbering, featured first card) apply here too.
- *   Featured comes from the Project's dsg_featured meta, as on the frontend.
- */
 import { __ } from '@wordpress/i18n';
 import { useSelect } from '@wordpress/data';
 import { store as coreStore } from '@wordpress/core-data';
@@ -28,13 +18,11 @@ import { sortProjects, technologyNames } from './utils';
 const POST_TYPE = 'dsg_project';
 const TAXONOMY = 'dsg_technology';
 
-// Enough for a portfolio. The editor sorts these itself (see utils.js).
+// REST can't sort by menu_order then date; sortProjects() does.
 const MAX_PROJECTS = 100;
 
 /**
- * Turn the excerpt's HTML into plain text, like the card's summary.
- *
- * @param {string} html Rendered excerpt.
+ * @param {string} html
  * @return {string} Text only.
  */
 function toText( html ) {
@@ -43,12 +31,12 @@ function toText( html ) {
 }
 
 /**
- * One card, matching the markup of project-card/render.php.
+ * Mirrors project-card/render.php.
  *
  * @param {Object}   props
- * @param {Object}   props.project      Project record from the REST API.
- * @param {Object}   props.image        Featured image record, if any.
- * @param {string[]} props.technologies Technology names.
+ * @param {Object}   props.project
+ * @param {Object}   props.image
+ * @param {string[]} props.technologies
  */
 function CardPreview( { project, image, technologies } ) {
 	const imageUrl =
@@ -104,7 +92,7 @@ function CardPreview( { project, image, technologies } ) {
 export default function Edit( { attributes, setAttributes } ) {
 	const { numberOfItems, technology, showFilter } = attributes;
 
-	// With the filter on, the frontend shows every Project, unfiltered by default.
+	// The filtered grid shows every Project.
 	const limit = showFilter ? MAX_PROJECTS : numberOfItems;
 	const termFilter = showFilter ? 0 : technology;
 
@@ -112,7 +100,6 @@ export default function Edit( { attributes, setAttributes } ) {
 		className: showFilter ? 'has-filter' : undefined,
 	} );
 
-	// Everything the preview needs, read from the data store in one place.
 	const { projects, terms, images, isLoading } = useSelect(
 		( select ) => {
 			const { getEntityRecords, getMedia, hasFinishedResolution } =
@@ -128,8 +115,6 @@ export default function Edit( { attributes, setAttributes } ) {
 			const records = getEntityRecords( 'postType', POST_TYPE, query );
 			const sorted = sortProjects( records ?? [], limit );
 
-			// Featured images, keyed by Project ID. Each getMedia() call
-			// fetches one image; undefined until it arrives.
 			const media = {};
 			sorted.forEach( ( project ) => {
 				if ( project.featured_media ) {
@@ -189,7 +174,6 @@ export default function Edit( { attributes, setAttributes } ) {
 		) );
 	}
 
-	// Same markup as render.php's filter row, for the preview only.
 	const usedTerms = ( terms ?? [] ).filter( ( term ) => term.count > 0 );
 	const filterPreview = showFilter && (
 		<div className="wp-block-dsg-project-grid__toolbar">

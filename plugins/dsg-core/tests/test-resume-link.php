@@ -7,19 +7,13 @@
 
 use DSG\Core\Settings\ResumeLink;
 
-/**
- * Checks the setting only accepts PDFs, and that a bound button gets the
- * PDF's URL, or disappears when there is none.
- */
+/** Resume setting and block binding. */
 class Test_Resume_Link extends WP_UnitTestCase {
 
-	/**
-	 * A Buttons group with one button bound to the resume, like the header's.
-	 */
 	private const MARKUP = '<!-- wp:buttons --><div class="wp-block-buttons"><!-- wp:button {"metadata":{"bindings":{"url":{"source":"dsg-core/resume"}}}} --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" target="_blank" rel="noreferrer noopener">Resume</a></div><!-- /wp:button --></div><!-- /wp:buttons -->';
 
 	/**
-	 * Create an attachment with the given MIME type.
+	 * Create an attachment.
 	 *
 	 * @param string $mime_type MIME type.
 	 * @param string $file      File name.
@@ -49,7 +43,7 @@ class Test_Resume_Link extends WP_UnitTestCase {
 
 		$html = do_blocks( self::MARKUP );
 
-		// The permanent URL, not the Media Library one that changes per upload.
+		// The permanent URL, not the per-upload one.
 		$this->assertStringContainsString( 'href="' . home_url( '/cv.pdf' ) . '"', $html );
 		$this->assertStringNotContainsString( wp_get_attachment_url( $pdf ), $html );
 	}
@@ -60,10 +54,7 @@ class Test_Resume_Link extends WP_UnitTestCase {
 		$this->assertNull( ResumeLink::url() );
 	}
 
-	/**
-	 * Serving the PDF ends the request (exit), so only the cases that must
-	 * NOT serve it can be tested here: they have to return normally.
-	 */
+	/** Serving the PDF calls exit, so only the pass-through cases are testable. */
 	public function test_serve_ignores_other_paths() {
 		$pdf = $this->attachment( 'application/pdf', 'resume.pdf' );
 		update_option( ResumeLink::OPTION, $pdf );

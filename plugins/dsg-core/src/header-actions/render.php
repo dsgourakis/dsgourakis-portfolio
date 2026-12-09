@@ -1,29 +1,10 @@
 <?php
 /**
- * Header Actions: the frontend markup.
+ * Header Actions block: desktop menu, Resume button and theme toggle, plus
+ * the mobile menu dialog built from the same Navigation links.
  *
- * Wide screens: the menu (inner Navigation block, with the sliding pill),
- * the Resume button and the light/dark toggle in one row.
- *
- * Phones and tablets (below 782px): the Navigation is hidden and a menu
- * button opens a full-screen <dialog> instead: logo and close button on top, big numbered
- * links, then email, Resume and the toggle at the bottom. Its links are
- * read from the same Navigation block, so the two menus can't drift apart.
- *
- * The buttons open and close the dialog with HTML invoker commands
- * (commandfor/command), so it works before any script runs; view.js adds a
- * fallback for older browsers. The client-navigation script closes it after
- * a link is used.
- *
- * The toggle's script and light palette belong to the theme
- * (assets/js/color-scheme.js and functions.php); this only prints the
- * buttons. They ship `hidden` and the script shows them, so visitors
- * without JavaScript never see a button that does nothing.
- *
- * Available variables (WordPress provides them):
- * - $attributes: the block's data ("email")
- * - $content:    the Navigation block's HTML, already rendered
- * - $block:      the WP_Block instance (its inner blocks hold the menu links)
+ * The dialog uses invoker commands (commandfor/command) so it works before
+ * any script runs. Toggles ship `hidden`; color-scheme.js reveals them.
  *
  * @package DSG\Core
  */
@@ -35,7 +16,6 @@ $resume_url = ResumeLink::url();
 $email      = sanitize_email( $attributes['email'] ?? '' );
 $page_path  = ClientNavigation::current_path();
 
-// The links of the Navigation block inside, for the phone menu.
 $menu_links = array();
 foreach ( $block->inner_blocks as $inner ) {
 	if ( 'core/navigation' !== $inner->name ) {
@@ -57,10 +37,7 @@ foreach ( $block->inner_blocks as $inner ) {
 
 $wrapper_attributes = get_block_wrapper_attributes( array( 'class' => 'site-header__actions' ) );
 
-/**
- * The light/dark toggle. Printed twice: in the header and in the phone menu.
- * color-scheme.js keeps every copy in step.
- */
+// Printed twice (header and mobile menu); color-scheme.js keeps them in sync.
 $color_toggle = static function () {
 	?>
 	<button type="button" class="color-scheme-toggle" aria-label="<?php esc_attr_e( 'Dark mode', 'dsg-core' ); ?>" aria-pressed="true" hidden>
@@ -70,9 +47,6 @@ $color_toggle = static function () {
 	<?php
 };
 
-/**
- * The Resume button, or nothing when no resume is set.
- */
 $resume_button = static function () use ( $resume_url ) {
 	if ( ! $resume_url ) {
 		return;
@@ -93,7 +67,6 @@ $resume_button = static function () use ( $resume_url ) {
 	<?php endif; ?>
 
 	<?php
-	// The Navigation block escaped its own output.
 	echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 
 	$resume_button();

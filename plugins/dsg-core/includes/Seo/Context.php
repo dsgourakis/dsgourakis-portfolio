@@ -1,6 +1,6 @@
 <?php
 /**
- * What search engines and link previews should say about the current page.
+ * SEO values for the current page.
  *
  * @package DSG\Core
  */
@@ -11,30 +11,18 @@ use DSG\Core\PostTypes\Project;
 use WP_Post;
 
 /**
- * The one place that works out a page's title, description, image and
- * address. Head, Robots and Schema all read from here, so the meta tags,
- * the link preview and the structured data always agree.
- *
- * Each value has a fallback chain, so empty "Search & sharing" fields are fine:
- * - Title:       SEO title → post title.
- * - Description: SEO description → written excerpt → start of the content → Tagline.
- * - Image:       SEO image → featured image → screenshot (Projects) → default share image → Site Icon.
+ * Resolves the current page's title, description, image and canonical URL,
+ * shared by Head, Robots and Schema so they always agree.
  */
 class Context {
 
-	/**
-	 * Search results cut descriptions off at about this many characters.
-	 */
+	// Roughly where search results truncate descriptions.
 	public const DESCRIPTION_LENGTH = 155;
 
-	/**
-	 * The query argument the Project Grid's technology filter uses.
-	 */
 	public const FILTER_ARG = 'tech';
 
 	/**
-	 * Whether this page gets meta tags and structured data at all.
-	 * Not 404s, search results or date archives: they are noindex or unused.
+	 * Whether this page gets meta tags and structured data.
 	 *
 	 * @return bool
 	 */
@@ -76,7 +64,7 @@ class Context {
 	}
 
 	/**
-	 * The title the Work page (/portfolio/) uses in search results and the browser tab.
+	 * Title of the Work archive.
 	 *
 	 * @return string
 	 */
@@ -116,7 +104,7 @@ class Context {
 	}
 
 	/**
-	 * A post's description: SEO description → written excerpt → start of the content → Tagline.
+	 * SEO description → excerpt → content → tagline.
 	 *
 	 * @param WP_Post $post The post.
 	 * @return string
@@ -125,8 +113,7 @@ class Context {
 		$candidates = array(
 			(string) get_post_meta( $post->ID, Fields::DESCRIPTION, true ),
 			has_excerpt( $post ) ? $post->post_excerpt : '',
-			// excerpt_remove_blocks keeps text blocks (paragraphs, headings…)
-			// and drops dynamic ones like the hero, which aren't page text.
+			// Drops dynamic blocks like the hero, keeps text blocks.
 			excerpt_remove_blocks( strip_shortcodes( $post->post_content ) ),
 			get_bloginfo( 'description' ),
 		);
@@ -142,7 +129,7 @@ class Context {
 	}
 
 	/**
-	 * The image for link previews, or null.
+	 * Share image: the post's own → default share image → site icon.
 	 *
 	 * @return array{url: string, width: int, height: int, alt: string}|null
 	 */
@@ -161,7 +148,7 @@ class Context {
 	}
 
 	/**
-	 * A post's own share image: SEO image → featured image → screenshot (Projects).
+	 * SEO image → featured image → project screenshot.
 	 *
 	 * @param WP_Post $post The post.
 	 * @return int Attachment ID, or 0.
@@ -183,8 +170,7 @@ class Context {
 	}
 
 	/**
-	 * URL, size and alt text of an image, at full size: link previews
-	 * look best at 1200 px wide or more.
+	 * Full-size URL, dimensions and alt text of an image.
 	 *
 	 * @param int $image_id Attachment ID.
 	 * @return array{url: string, width: int, height: int, alt: string}|null
@@ -204,9 +190,9 @@ class Context {
 	}
 
 	/**
-	 * The page's one true address: no ?tech= filter, no tracking arguments.
+	 * Canonical URL, without query arguments.
 	 *
-	 * @return string|null Null where there isn't one (404, search…).
+	 * @return string|null
 	 */
 	public static function url(): ?string {
 		$post = self::post();
@@ -233,7 +219,7 @@ class Context {
 	}
 
 	/**
-	 * Open Graph type: "article" for a single Project or post, "website" for the rest.
+	 * Open Graph type.
 	 *
 	 * @return string
 	 */
@@ -244,8 +230,7 @@ class Context {
 	}
 
 	/**
-	 * Whether the visitor is looking at a filtered list (?tech=php).
-	 * The same projects are on the unfiltered page, so it's not indexed.
+	 * Whether this is a filtered project list (?tech=…), a duplicate of the unfiltered one.
 	 *
 	 * @return bool
 	 */
@@ -277,7 +262,7 @@ class Context {
 	}
 
 	/**
-	 * Plain text, on one line, cut at a word to fit search results.
+	 * Strip to one line of plain text, cut at a word boundary.
 	 *
 	 * @param string $text   Any text, may contain HTML.
 	 * @param int    $length Most characters to keep, including the "…".
@@ -297,7 +282,7 @@ class Context {
 			$cut = mb_substr( $cut, 0, $space );
 		}
 
-		// Not rtrim(): it works on bytes and would break multibyte (e.g. Greek) letters.
+		// Not rtrim(): it's byte-based and would split multibyte characters.
 		return preg_replace( '/[\s,.;:–-]+$/u', '', $cut ) . '…';
 	}
 }

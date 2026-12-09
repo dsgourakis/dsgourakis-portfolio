@@ -1,20 +1,9 @@
 /**
- * Styles for the editor AND the frontend.
- * Colors, fonts and spacing come from theme.json presets (CSS custom
- * properties), so the card follows the theme and its style variations.
- *
- * Layout rules, CSS only (no settings):
- * - Cards are numbered automatically above the title: 01, 02, 03…
- * - A featured card (is-featured) that is the FIRST card in its container
- *   gets the large layout: full row, text left, image right, "View the
- *   project" shown. Being first alone isn't enough, so a filtered list
- *   doesn't label whatever comes first as featured.
- *
- * For the design's "1 full row + 2 halves", put all the cards in ONE
- * Group with a Grid layout (2 columns). The first card spans both columns.
+ * Cards are auto-numbered. Only a featured card that is also first in its
+ * container gets the full-row layout, so filtering never promotes whatever
+ * happens to come first.
  */
 
-// Every container holding project cards starts its own count.
 :has(> .wp-block-dsg-project-card) {
 	counter-reset: dsg-project;
 }
@@ -32,7 +21,6 @@
 	color: var(--wp--preset--color--contrast, inherit);
 	counter-increment: dsg-project;
 
-	// The image link: block, so it wraps the image exactly (no gap below).
 	&__media a {
 		display: block;
 	}
@@ -58,7 +46,7 @@
 		font-weight: 800;
 		letter-spacing: var(--wp--custom--letter-spacing--tight, -0.02em);
 
-		// The counter. `/ ""` is its alt text: empty, so screen readers skip it.
+		// Empty alt text hides the counter from screen readers.
 		&::before {
 			content: counter(dsg-project, decimal-leading-zero) / "";
 			display: block;
@@ -119,14 +107,13 @@
 		}
 	}
 
-	// Only shown on the featured card (see below).
 	&__cta {
 		display: none;
 		font-family: var(--wp--preset--font-family--mono, monospace);
 		font-size: var(--wp--preset--font-size--x-small, 0.8125rem);
 		letter-spacing: var(--wp--custom--letter-spacing--label, 0.12em);
 		text-transform: uppercase;
-		// Flex items stretch to full width by default; shrink to the text instead.
+		// Shrink to the text instead of stretching.
 		align-self: flex-start;
 		color: inherit;
 		text-decoration: none;
@@ -139,23 +126,19 @@
 		}
 	}
 
-	// Visible focus for keyboard users, on the whole card.
 	&:focus-within {
 		outline: 3px solid var(--wp--preset--color--accent, #5b8cff);
 		outline-offset: 3px;
 	}
 
-	// Featured, and the first card in its container.
 	&.is-featured:first-child {
 		flex-direction: row;
 		flex-wrap: wrap;
 		gap: 2rem;
 		padding: var(--wp--preset--spacing--60, clamp(1.5rem, 4vw, 3rem));
 
-		// Full row when the container is a grid.
 		grid-column: 1 / -1;
 
-		// Image on the right; it wraps under the text on narrow screens.
 		.wp-block-dsg-project-card__media {
 			order: 2;
 			flex: 999 1 460px;

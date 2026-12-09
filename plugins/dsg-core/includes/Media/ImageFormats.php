@@ -8,21 +8,10 @@
 namespace DSG\Core\Media;
 
 /**
- * Makes WordPress save the resized copies of uploaded JPEGs as WebP.
+ * Saves generated sizes of JPEG uploads as WebP.
  *
- * WebP is usually 25–35% smaller than JPEG at the same quality, and every
- * current browser supports it. WordPress keeps the uploaded original as
- * it is; the sizes it generates (thumbnail, medium, large…) become WebP,
- * and so does the "-scaled" copy of a very large original.
- *
- * PNGs are left alone: they're usually screenshots or graphics with sharp
- * text, where lossy WebP can blur edges.
- *
- * If the server's image library (GD or Imagick) can't write WebP,
- * WordPress falls back to JPEG on its own.
- *
- * Applies to new uploads only. To convert existing images, regenerate
- * their sizes: `wp media regenerate --yes`.
+ * PNGs are left alone: they're mostly screenshots, where lossy WebP blurs
+ * text. Existing uploads need `wp media regenerate --yes`.
  */
 class ImageFormats {
 
@@ -44,7 +33,7 @@ class ImageFormats {
 	public static function output_formats( $formats ): array {
 		$formats = (array) $formats;
 
-		// A mapping set elsewhere (another plugin, or the site's own code) wins.
+		// Don't override a mapping set elsewhere.
 		$formats['image/jpeg'] = $formats['image/jpeg'] ?? 'image/webp';
 
 		return $formats;

@@ -5,20 +5,17 @@ import {
 	shouldHandleClick,
 } from '../utils';
 
-// A fake current page, so the tests don't depend on jsdom's own URL.
+// Independent of jsdom's URL.
 const location = new URL( 'https://example.com/portfolio/' );
 
 /**
- * Build a link element.
- *
- * @param {string} href       The href attribute.
- * @param {Object} attributes Extra attributes.
+ * @param {string} href
+ * @param {Object} attributes
  * @return {HTMLAnchorElement} The link.
  */
 function link( href, attributes = {} ) {
 	const a = document.createElement( 'a' );
 	a.setAttribute( 'href', new URL( href, location.href ).href );
-	// Keep the original href for "#" checks, like a real link would.
 	if ( href.startsWith( '#' ) ) {
 		a.setAttribute( 'href', href );
 	}
@@ -109,7 +106,7 @@ describe( 'shouldHandleClick', () => {
 } );
 
 describe( 'decodeCloudflareEmail', () => {
-	// Codes made the way Cloudflare does: a key byte, then each byte XOR the key.
+	// Key byte, then each byte XOR the key.
 	it( 'decodes an address', () => {
 		expect(
 			decodeCloudflareEmail(

@@ -10,16 +10,14 @@ use DSG\Core\Seo\Context;
 use DSG\Core\Seo\Fields;
 use DSG\Core\Seo\Robots;
 
-/**
- * Context decides every value the SEO classes print.
- */
+/** SEO fallback chains and noindex rules. */
 class Test_Seo_Context extends WP_UnitTestCase {
 
 	public function set_up() {
 		parent::set_up();
 		( new Fields() )->register_meta();
 		update_option( 'blogdescription', 'Tagline text' );
-		// The test site isn't "production"; treat it as if it were.
+		// The test site isn't "production".
 		add_filter( 'dsg_core_seo_noindex_site', '__return_false' );
 	}
 

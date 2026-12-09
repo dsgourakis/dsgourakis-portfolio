@@ -9,10 +9,7 @@ use DSG\Core\Blocks\Copyright;
 use DSG\Core\Contact\ContactForm;
 use DSG\Core\Contact\FallbackHandler;
 
-/**
- * Checks the form works without JS: it posts to admin-post.php, and after
- * the redirect it shows the result. Run `npm run build` first.
- */
+/** Contact Form block markup and no-JS result display. Requires `npm run build`. */
 class Test_Contact_Block extends WP_UnitTestCase {
 
 	private const BLOCK = '<!-- wp:dsg/contact-form /-->';

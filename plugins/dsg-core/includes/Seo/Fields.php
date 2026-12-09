@@ -10,12 +10,7 @@ namespace DSG\Core\Seo;
 use DSG\Core\PostTypes\Project;
 
 /**
- * Post meta for a custom search title, description, share image and a
- * "hide from search engines" switch. Every field is optional: when one
- * is empty, Context falls back to the post's own title, excerpt and
- * featured image.
- *
- * The editor panel lives in src/seo-panel/.
+ * Optional per-post SEO overrides. The editor panel lives in src/seo-panel/.
  */
 class Fields {
 
@@ -24,14 +19,8 @@ class Fields {
 	public const IMAGE       = 'dsg_seo_image';
 	public const NOINDEX     = 'dsg_seo_noindex';
 
-	/**
-	 * Post types that get the fields.
-	 */
 	public const POST_TYPES = array( 'page', Project::POST_TYPE );
 
-	/**
-	 * Script handle of the editor panel.
-	 */
 	public const SCRIPT = 'dsg-core-seo-panel';
 
 	/**
@@ -45,7 +34,7 @@ class Fields {
 	}
 
 	/**
-	 * Register the fields for the block editor (show_in_rest).
+	 * Register the meta fields.
 	 *
 	 * @return void
 	 */
@@ -80,10 +69,7 @@ class Fields {
 	}
 
 	/**
-	 * Load the "Search & sharing" panel when editing a Page or Project.
-	 *
-	 * The panel isn't a block, so it has its own build entry
-	 * (see webpack.config.js in the repo root).
+	 * Load the editor panel. It isn't a block, so it has its own webpack entry.
 	 *
 	 * @return void
 	 */

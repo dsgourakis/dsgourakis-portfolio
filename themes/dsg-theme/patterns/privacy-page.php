@@ -7,10 +7,7 @@
  * Block Types: core/post-content
  * Description: General privacy policy text for the Privacy Policy page (slug "privacy-policy", linked from the footer).
  *
- * Written for how the site works today: self-hosted fonts, no analytics,
- * no tracking cookies, and a contact form whose messages are saved in
- * wp-admin and emailed. Update it if any of that changes (e.g. analytics).
- * Once inserted, everything is normal blocks, editable in the editor.
+ * Describes the site's current data handling; update it when that changes.
  *
  * @package DSG\Theme
  */

@@ -8,13 +8,7 @@
 use DSG\Core\Blocks\Blocks;
 use DSG\Core\PostTypes\Project;
 
-/**
- * Checks that built blocks are found, registered and render correctly.
- * Run `npm run build` first, otherwise build/ is empty.
- *
- * Dynamic blocks are easy to test: give do_blocks() the comment WordPress
- * stores in the post, and check the HTML render.php returns.
- */
+/** Block registration and rendering. Requires `npm run build`. */
 class Test_Blocks extends WP_UnitTestCase {
 
 	public function test_block_folders_returns_empty_array_for_missing_folder() {
@@ -121,7 +115,6 @@ class Test_Blocks extends WP_UnitTestCase {
 			. '<!-- /wp:dsg/stats -->'
 		);
 
-		// Wrapper with the default "wide" alignment, and both Stats inside it.
 		$this->assertMatchesRegularExpression( '/<div class="[^"]*\bwp-block-dsg-stats\b/', $html );
 		$this->assertMatchesRegularExpression( '/<div class="[^"]*\balignwide\b/', $html );
 		$this->assertSame( 2, substr_count( $html, 'wp-block-dsg-stat__title' ) );
@@ -144,7 +137,7 @@ class Test_Blocks extends WP_UnitTestCase {
 	public function test_section_header_has_a_default_bottom_margin() {
 		$html = do_blocks( '<!-- wp:dsg/section-header {"heading":"Selected work"} /-->' );
 
-		// The block.json default for the Margin control, printed as an inline style.
+		// block.json's default margin, as an inline style.
 		$this->assertStringContainsString( 'style="margin-bottom:var(--wp--preset--spacing--40)"', $html );
 	}
 
@@ -159,8 +152,7 @@ class Test_Blocks extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The block comment for a Hero. serialize_block_attributes() escapes the
-	 * HTML in the attributes the same way the editor does when it saves.
+	 * Serialized Hero block markup.
 	 *
 	 * @param array $attributes Block attributes.
 	 * @return string
@@ -181,13 +173,12 @@ class Test_Blocks extends WP_UnitTestCase {
 			. '<!-- /wp:dsg/hero -->'
 		);
 
-		// Wrapper with the block class, the default "wide" alignment and the code tags on.
 		$this->assertMatchesRegularExpression( '/<div class="(?=[^"]*\bwp-block-dsg-hero\b)(?=[^"]*\balignwide\b)(?=[^"]*\bhas-code-tags\b)/', $html );
 		$this->assertStringContainsString( '<h1 class="wp-block-dsg-hero__title">Hi,<br>I\'m <mark class="has-inline-color has-accent-color">D</mark>imitris</h1>', $html );
 		$this->assertStringContainsString( '<p class="wp-block-dsg-hero__tagline">WordPress developer</p>', $html );
 		$this->assertStringContainsString( 'href="/contact/">Contact me</a>', $html );
 
-		// Two copies of the default "D", hidden from screen readers.
+		// The monogram is drawn twice.
 		$this->assertStringContainsString( '<div class="wp-block-dsg-hero__monogram" aria-hidden="true">', $html );
 		$this->assertSame( 2, substr_count( $html, 'wp-block-dsg-hero__letter' ) );
 	}
@@ -287,8 +278,7 @@ class Test_Blocks extends WP_UnitTestCase {
 		$html = do_blocks( '<!-- wp:dsg/project-grid /-->' );
 		$this->assertSame( 1, substr_count( $html, 'is-featured' ) );
 
-		// Filtered to a technology the featured Project doesn't have: the
-		// first card shown is not marked as featured.
+		// Filtered so the featured Project is excluded: nothing is promoted.
 		$_GET['tech'] = 'accessibility';
 		$html         = do_blocks( '<!-- wp:dsg/project-grid {"showFilter":true} /-->' );
 		unset( $_GET['tech'] );
@@ -330,7 +320,7 @@ class Test_Blocks extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Three Projects: two tagged PHP, one tagged React. "Unused" has none.
+	 * Three Projects: two tagged PHP, one React. "Unused" has none.
 	 *
 	 * @return void
 	 */
@@ -479,7 +469,7 @@ class Test_Blocks extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'wp-block-dsg-project-card', $html );
 		$this->assertStringContainsString( 'Ferries', $html );
 		$this->assertStringNotContainsString( '>Current<', $html );
-		// Always the large card, even though "Ferries" isn't a featured Project.
+		// Large card even though "Ferries" isn't featured.
 		$this->assertMatchesRegularExpression( '/<article class="[^"]*\bis-featured\b/', $html );
 	}
 
@@ -490,8 +480,7 @@ class Test_Blocks extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Render a block for a Project, as a template does (the Project ID
-	 * comes from the block context).
+	 * Render a block with a Project as its context postId.
 	 *
 	 * @param string $name       Block name.
 	 * @param array  $attrs      Block attributes.
@@ -517,7 +506,7 @@ class Test_Blocks extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Render the Project Details block for a Project, as the template does.
+	 * Render the Project Details block.
 	 *
 	 * @param int $project_id Project to show.
 	 * @return string

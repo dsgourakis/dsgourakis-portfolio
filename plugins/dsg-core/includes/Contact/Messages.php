@@ -10,12 +10,7 @@ namespace DSG\Core\Contact;
 use WP_Post;
 
 /**
- * A private "Message" post type: a copy of every message sent through the
- * contact form, readable in wp-admin under Messages.
- *
- * - Messages can't be created in wp-admin, only by the form.
- * - Not public and not in the REST API, so they can't be read from outside.
- * - The message is the post content; the sender's name and email are meta.
+ * Private post type holding a copy of every contact form message.
  */
 class Messages {
 

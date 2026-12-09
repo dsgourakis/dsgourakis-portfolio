@@ -1,13 +1,3 @@
-/**
- * Editor + frontend styles. Values come from theme.json custom properties,
- * with fallbacks in case the block is used with another theme.
- *
- * Text on the left, the monogram on the right. They sit side by side while
- * both fit, and the monogram wraps under the text on narrow screens.
- * The h1's size, weight and tracking come from theme.json's h1 styles.
- */
-
-// The small grey <body> / <h1> / </h1> labels.
 @mixin code-tag {
 	font-family: var(--wp--preset--font-family--mono, monospace);
 	font-size: var(--wp--preset--font-size--x-small, 0.8125rem);
@@ -20,7 +10,7 @@
 
 $ease: var(--wp--custom--easing, cubic-bezier(0.2, 0.7, 0.2, 1));
 
-// Fade up into place. No "to": it ends at the element's normal style.
+// No "to": ends at the element's own style.
 @keyframes dsg-hero-rise {
 
 	from {
@@ -29,7 +19,6 @@ $ease: var(--wp--custom--easing, cubic-bezier(0.2, 0.7, 0.2, 1));
 	}
 }
 
-// The monogram swings from a slight tilt to its final angle.
 @keyframes dsg-hero-tilt {
 
 	from {
@@ -48,7 +37,7 @@ $ease: var(--wp--custom--easing, cubic-bezier(0.2, 0.7, 0.2, 1));
 	padding-top: var(--wp--preset--spacing--40, 1.5rem);
 	padding-bottom: var(--wp--preset--spacing--80, 5rem);
 
-	// Grows much faster than the monogram, so it keeps most of the width.
+	// Grows faster than the monogram so it keeps most of the width.
 	&__content {
 		display: flex;
 		flex: 999 1 32.5rem;
@@ -61,12 +50,12 @@ $ease: var(--wp--custom--easing, cubic-bezier(0.2, 0.7, 0.2, 1));
 		animation: dsg-hero-rise 0.8s $ease both;
 	}
 
-	// Inline, so the </h1> label can sit right after the last word.
+	// Inline so the </h1> label follows the last word.
 	&__title {
 		display: inline;
 		margin: 0;
 
-		// The text color format saves a <mark>; drop the browser's yellow.
+		// The text color format saves a <mark>.
 		mark {
 			background: none;
 			color: inherit;
@@ -92,7 +81,7 @@ $ease: var(--wp--custom--easing, cubic-bezier(0.2, 0.7, 0.2, 1));
 		}
 	}
 
-	// `/ ""` is the alt text: empty, so screen readers skip the labels.
+	// Empty alt text hides the labels from screen readers.
 	&.has-code-tags {
 
 		.wp-block-dsg-hero__content::before {
@@ -118,8 +107,7 @@ $ease: var(--wp--custom--easing, cubic-bezier(0.2, 0.7, 0.2, 1));
 		}
 	}
 
-	// Decoration only: the letter is drawn twice, amber behind cobalt.
-	// Sizes are in em, so changing the font-size scales the whole thing.
+	// em-based, so font-size scales it.
 	&__monogram {
 		position: relative;
 		flex: 1 1 23.75rem;
@@ -149,9 +137,7 @@ $ease: var(--wp--custom--easing, cubic-bezier(0.2, 0.7, 0.2, 1));
 		}
 	}
 
-	// Below 782px (same breakpoint as the phone menu): no tall min-height,
-	// and the monogram becomes a smaller, fixed-size block, centred under the
-	// text instead of stretching across the row.
+	// Same breakpoint as the mobile menu.
 	@media (max-width: 781px) {
 		justify-content: center;
 		min-height: 0;
@@ -162,7 +148,6 @@ $ease: var(--wp--custom--easing, cubic-bezier(0.2, 0.7, 0.2, 1));
 		}
 	}
 
-	// Skip the entrance animations; everything shows in its final place.
 	@media (prefers-reduced-motion: reduce) {
 
 		&__heading,

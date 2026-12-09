@@ -7,14 +7,11 @@
 
 use DSG\Core\Navigation\ClientNavigation;
 
-/**
- * Checks the markup ClientNavigation adds: the router region, the current
- * menu link and the pill.
- */
+/** ClientNavigation markup: router region, current link, pill. */
 class Test_Client_Navigation extends WP_UnitTestCase {
 
 	/**
-	 * REQUEST_URI before the test, so tests that change it can put it back.
+	 * Original REQUEST_URI, restored after each test.
 	 *
 	 * @var string|null
 	 */
@@ -35,7 +32,7 @@ class Test_Client_Navigation extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Data for test_is_current_path: link path, page path, expected result.
+	 * Link path, page path, expected.
 	 *
 	 * @return array
 	 */
@@ -50,7 +47,7 @@ class Test_Client_Navigation extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Same rule as isCurrentPath() in assets/client-navigation/utils.js.
+	 * Mirrors isCurrentPath() in client-navigation/utils.js.
 	 *
 	 * @dataProvider current_path_cases
 	 *

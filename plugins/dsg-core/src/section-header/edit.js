@@ -1,17 +1,9 @@
-/**
- * What the block looks like inside the editor.
- *
- * Both fields are edited directly on the canvas with RichText.
- * The layout (meta label vs intro paragraph) is picked in the sidebar's
- * Styles panel, which WordPress adds from the "styles" list in block.json.
- */
 import { __ } from '@wordpress/i18n';
 import { useBlockProps, RichText } from '@wordpress/block-editor';
 
 export default function Edit( { attributes, setAttributes } ) {
 	const { heading, aside } = attributes;
 
-	// Adds the block's class, alignment and the chosen is-style-* class.
 	const blockProps = useBlockProps();
 
 	return (

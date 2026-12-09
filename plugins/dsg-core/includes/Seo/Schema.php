@@ -1,6 +1,6 @@
 <?php
 /**
- * Structured data (JSON-LD) that tells search engines what each page is.
+ * JSON-LD structured data.
  *
  * @package DSG\Core
  */
@@ -11,19 +11,7 @@ use DSG\Core\PostTypes\Project;
 use WP_Post;
 
 /**
- * Prints one <script type="application/ld+json"> per page with an @graph:
- *
- * - Every page:    WebSite and Person (the site's owner, defined once).
- * - Home:          WebPage about the Person.
- * - /portfolio/:   CollectionPage listing every Project.
- * - A Project:     WebPage + CreativeWork, made by the Person.
- * - /about/:       ProfilePage about the Person.
- * - /contact/:     ContactPage.
- * - Other pages:   WebPage.
- * - All but Home:  BreadcrumbList (Home › Work › Project).
- *
- * Nodes point at each other by @id (e.g. "https://…/#person") instead of
- * repeating themselves.
+ * Prints one JSON-LD @graph per page; nodes reference each other by @id.
  */
 class Schema {
 
@@ -52,7 +40,7 @@ class Schema {
 		}
 
 		wp_print_inline_script_tag(
-			// JSON_HEX_TAG turns "<" into <, so text can't close the script tag early.
+			// JSON_HEX_TAG stops content from closing the script tag.
 			(string) wp_json_encode(
 				array(
 					'@context' => 'https://schema.org',
@@ -65,10 +53,7 @@ class Schema {
 	}
 
 	/**
-	 * The nodes for the current page.
-	 *
-	 * WordPress hands out titles HTML-encoded ("&#8211;" for "–"). JSON
-	 * isn't HTML, so every string is decoded back to plain text here.
+	 * The nodes for the current page, with WordPress's HTML entities decoded.
 	 *
 	 * @return array[]
 	 */
@@ -141,8 +126,7 @@ class Schema {
 	}
 
 	/**
-	 * Schema.org type for a page: About and Contact are special.
-	 * Matched by address, like the page-about and page-contact templates.
+	 * Schema.org type for a page, matched by slug like the page templates.
 	 *
 	 * @param WP_Post $post The page.
 	 * @return string
@@ -157,7 +141,7 @@ class Schema {
 	}
 
 	/**
-	 * A node's @id: the home URL plus a fragment, e.g. https://…/#person.
+	 * A node's @id.
 	 *
 	 * @param string $name Fragment.
 	 * @return string
@@ -186,7 +170,7 @@ class Schema {
 	}
 
 	/**
-	 * The site's owner. The Site Title is the name.
+	 * The site owner, named by the Site Title.
 	 *
 	 * @return array
 	 */
@@ -231,7 +215,7 @@ class Schema {
 	}
 
 	/**
-	 * A Project as a piece of work by the Person.
+	 * A Project as a CreativeWork.
 	 *
 	 * @param WP_Post $post The Project.
 	 * @param string  $url  Its address.
@@ -255,14 +239,13 @@ class Schema {
 				'author'           => array( '@id' => self::id( 'person' ) ),
 				'dateCreated'      => trim( (string) get_post_meta( $post->ID, 'dsg_year', true ) ),
 				'keywords'         => is_wp_error( $technologies ) ? '' : implode( ', ', $technologies ),
-				// The live website the Project is about.
 				'sameAs'           => $live_url,
 			)
 		);
 	}
 
 	/**
-	 * Every published Project, in the order the Work page shows them.
+	 * Published Projects in Work page order.
 	 *
 	 * @return array
 	 */
@@ -271,7 +254,7 @@ class Schema {
 			array(
 				'post_type'           => Project::POST_TYPE,
 				'post_status'         => 'publish',
-				'posts_per_page'      => 100, // Plenty for a portfolio; keeps the query bounded.
+				'posts_per_page'      => 100,
 				'orderby'             => Project::ORDERBY,
 				'ignore_sticky_posts' => true,
 				'no_found_rows'       => true,
@@ -322,7 +305,7 @@ class Schema {
 	}
 
 	/**
-	 * Drop empty values, so the output has no "jobTitle": "".
+	 * Drop empty values.
 	 *
 	 * @param array $node A node.
 	 * @return array

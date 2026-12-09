@@ -1,6 +1,3 @@
-/**
- * Jest unit tests. Run with: npm run test:js
- */
 import { parseTechnologies, formatTechnologies } from '../utils';
 
 describe( 'parseTechnologies', () => {

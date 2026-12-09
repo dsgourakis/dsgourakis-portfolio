@@ -1,16 +1,9 @@
-/**
- * What the block looks like inside the editor.
- *
- * Every field is edited directly on the canvas with RichText,
- * so this block needs no sidebar settings.
- */
 import { __ } from '@wordpress/i18n';
 import { useBlockProps, RichText } from '@wordpress/block-editor';
 
 export default function Edit( { attributes, setAttributes } ) {
 	const { pretitle, title, description } = attributes;
 
-	// Adds the block's class, plus any color/padding the user picks.
 	const blockProps = useBlockProps();
 
 	return (

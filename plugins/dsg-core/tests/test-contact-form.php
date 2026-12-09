@@ -9,10 +9,7 @@ use DSG\Core\Contact\ContactForm;
 use DSG\Core\Contact\Mail;
 use DSG\Core\Contact\Messages;
 
-/**
- * Checks validation, the spam checks, and that an accepted message is
- * saved and emailed.
- */
+/** Validation, spam checks, saving and mailing. */
 class Test_Contact_Form extends WP_UnitTestCase {
 
 	private const IP = '203.0.113.7';
@@ -21,12 +18,12 @@ class Test_Contact_Form extends WP_UnitTestCase {
 		parent::set_up();
 		reset_phpmailer_instance();
 
-		// The test site runs on "localhost", and "wordpress@localhost" isn't a valid sender.
+		// "wordpress@localhost" isn't a valid sender.
 		add_filter( 'wp_mail_from', fn() => 'site@example.org' );
 	}
 
 	/**
-	 * A valid submission, as if the form was loaded 10 seconds ago.
+	 * A valid submission with a 10-second-old token.
 	 *
 	 * @param array $overrides Fields to change.
 	 * @return array
@@ -169,7 +166,6 @@ class Test_Contact_Form extends WP_UnitTestCase {
 		$this->assertWPError( $result );
 		$this->assertSame( 429, $result->get_error_data()['status'] );
 
-		// Someone else can still send.
 		$this->assertTrue( $form->handle( $this->input(), '198.51.100.1' ) );
 	}
 

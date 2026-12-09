@@ -1,6 +1,6 @@
 <?php
 /**
- * The small "// about" label above a page's title.
+ * Page label block bindings source.
  *
  * @package DSG\Core
  */
@@ -8,19 +8,10 @@
 namespace DSG\Core\Blocks;
 
 /**
- * A block bindings source: a Paragraph bound to "dsg-core/page-label" shows
- * "// <page slug>", in the style of the homepage's mono labels.
- * The page header uses it (parts/page-header.html).
- *
- * Pass a "label" argument to use fixed text instead of the slug:
- *
- *     {"metadata":{"bindings":{"content":{"source":"dsg-core/page-label","args":{"label":"work"}}}}}
+ * Binds "// <page slug>" to a paragraph, or a fixed "label" argument.
  */
 class PageLabel {
 
-	/**
-	 * Block bindings source name.
-	 */
 	public const SOURCE = 'dsg-core/page-label';
 
 	/**
@@ -49,7 +40,7 @@ class PageLabel {
 	}
 
 	/**
-	 * Bindings callback: reads the post from the block's context.
+	 * Bindings callback.
 	 *
 	 * @param array     $args  The binding's arguments.
 	 * @param \WP_Block $block The bound block.

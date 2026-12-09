@@ -1,10 +1,3 @@
-/**
- * "Project details" panel in the Project editor's sidebar.
- *
- * Saves straight to the post's meta (registered with show_in_rest in
- * Project.php), so the values are stored when the Project is saved.
- * Only shown when editing a Project.
- */
 import { __ } from '@wordpress/i18n';
 import { useSelect } from '@wordpress/data';
 import { useEntityProp } from '@wordpress/core-data';
@@ -23,9 +16,6 @@ const POST_TYPE = 'dsg_project';
 const SCREENSHOT_KEY = 'dsg_screenshot';
 const FEATURED_KEY = 'dsg_featured';
 
-/**
- * Picks the homepage screenshot (an attachment ID in the post's meta).
- */
 function ScreenshotField() {
 	const [ meta, setMeta ] = useEntityProp( 'postType', POST_TYPE, 'meta' );
 	const imageId = meta?.[ SCREENSHOT_KEY ] || 0;
@@ -96,9 +86,7 @@ function ScreenshotField() {
 	);
 }
 
-/**
- * "Featured project": the large, full-row card when it is listed first.
- */
+/** Featured: full-row card when listed first. */
 function FeaturedField() {
 	const [ meta, setMeta ] = useEntityProp( 'postType', POST_TYPE, 'meta' );
 

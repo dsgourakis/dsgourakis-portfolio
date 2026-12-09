@@ -1,7 +1,4 @@
-/**
- * The Project's details, in the order they are shown.
- * Keys match the post meta registered in includes/PostTypes/Project.php.
- */
+/** Display order. Keys match Project::META. */
 import { __ } from '@wordpress/i18n';
 
 export const FIELDS = [
@@ -16,10 +13,8 @@ export const FIELDS = [
 ];
 
 /**
- * The fields that have a value, ready to show.
- *
- * @param {Object} meta The post's meta object (from the REST API).
- * @return {Array<Object>} Filled-in fields, each with its value added.
+ * @param {Object} meta
+ * @return {Array<Object>} Non-empty fields with their value.
  */
 export function filledFields( meta = {} ) {
 	return FIELDS.map( ( field ) => ( {
@@ -29,11 +24,9 @@ export function filledFields( meta = {} ) {
 }
 
 /**
- * The live site's address without "https://", "www." or a trailing slash,
- * for display: "https://www.redcross.gr/" → "redcross.gr".
- * render.php does the same on the frontend.
+ * "https://www.example.com/" → "example.com". Mirrors render.php.
  *
- * @param {string} url Full URL.
+ * @param {string} url
  * @return {string} Short address.
  */
 export function displayUrl( url ) {

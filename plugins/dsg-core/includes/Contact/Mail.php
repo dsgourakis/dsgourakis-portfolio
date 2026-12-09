@@ -1,6 +1,6 @@
 <?php
 /**
- * Email for the contact form: who gets it, and how it's sent.
+ * Contact notification email and SMTP setup.
  *
  * @package DSG\Core
  */
@@ -10,12 +10,9 @@ namespace DSG\Core\Contact;
 use PHPMailer\PHPMailer\PHPMailer;
 
 /**
- * Sends the "new message" email, and routes all site mail through SMTP
- * when it's set up.
+ * Sends the new-message email and routes site mail through SMTP if configured.
  *
- * Everything is set with constants in each server's wp-config.php, never in
- * the repo or the database. With none set, WordPress sends mail its usual
- * way (PHP mail()).
+ * Configured via wp-config.php constants; with none set, WordPress uses mail():
  *
  *     define( 'DSG_CONTACT_TO', 'you@example.com' ); // Default: the admin email.
  *     define( 'DSG_MAIL_FROM', 'noreply@dsgourakis.com' );
@@ -25,8 +22,6 @@ use PHPMailer\PHPMailer\PHPMailer;
  *     define( 'DSG_SMTP_SECURE', 'tls' );            // 'tls' (587) or 'ssl' (465).
  *     define( 'DSG_SMTP_USER', '...' );
  *     define( 'DSG_SMTP_PASS', '...' );
- *
- * Changing mail provider means changing these, not the code.
  */
 class Mail {
 
@@ -44,9 +39,7 @@ class Mail {
 	/**
 	 * Email a new message to the site owner.
 	 *
-	 * Sent from the site's own address, with Reply-To set to the visitor, so
-	 * pressing Reply answers them. Sending "from" the visitor's address
-	 * would fail the domain checks (SPF/DKIM) and land in spam.
+	 * The visitor goes in Reply-To, not From, which would fail SPF/DKIM.
 	 *
 	 * @param array $fields Clean fields: name, email, message.
 	 * @return bool Whether the email was handed over for sending.
@@ -67,7 +60,7 @@ class Mail {
 			admin_url( 'edit.php?post_type=' . Messages::POST_TYPE )
 		);
 
-		// Strip line breaks from the name, so it can't add extra headers.
+		// Prevent header injection via the name.
 		$reply_to = sprintf( 'Reply-To: %s <%s>', str_replace( array( "\r", "\n" ), '', $fields['name'] ), $fields['email'] );
 
 		return wp_mail( self::recipient(), $subject, $body, array( $reply_to ) );
@@ -95,7 +88,6 @@ class Mail {
 			return;
 		}
 
-		// PHPMailer's own property names, which aren't in snake_case.
 		// phpcs:disable WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
 		$phpmailer->isSMTP();
 		$phpmailer->Host       = (string) DSG_SMTP_HOST;

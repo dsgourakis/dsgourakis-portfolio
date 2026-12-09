@@ -1,10 +1,4 @@
-/**
- * What the block looks like inside the editor.
- *
- * Shows the same strip as the frontend, read from the Project in context.
- * In the Site Editor's template (no Project yet) it shows sample values,
- * so the layout can still be seen.
- */
+/** Shows sample values in the Site Editor template, where there's no Project. */
 import { __ } from '@wordpress/i18n';
 import { useBlockProps } from '@wordpress/block-editor';
 import { useEntityProp } from '@wordpress/core-data';

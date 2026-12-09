@@ -1,22 +1,6 @@
 /**
- * Client-side navigation + the sliding menu pill.
- *
- * Clicking an internal link no longer reloads the page. WordPress's router
- * (@wordpress/interactivity-router) fetches the next page and swaps only
- * <main> (marked as a router region in ClientNavigation.php). The header
- * stays on screen, so the menu pill can slide to the new link.
- *
- * The router does the hard parts: it loads the new page's CSS and script
- * modules, updates the title, keeps history working and tells screen
- * readers the page loaded. This file adds what it leaves out:
- * - scroll to the top, and move focus to the new page's heading;
- * - mark the current menu link and move the pill;
- * - close the mobile menu after a link in it is used;
- * - filter links (the Project Grid's technology chips, marked with
- *   data-dsg-filter) stay in place instead: no scroll to the top, focus
- *   stays on the chosen chip, and only the cards animate in.
- *
- * Anything unexpected falls back to a normal page load.
+ * Client-side navigation and the sliding menu pill, on top of the
+ * Interactivity API router. Falls back to a full load on any error.
  */
 import {
 	decodeCloudflareEmail,
@@ -25,33 +9,19 @@ import {
 	shouldHandleClick,
 } from './utils.js';
 
-// "nav." matters: the Navigation block also copies its custom class onto
-// the inner <ul>, and the pill lives in the <nav>, outside that list.
+// "nav." because the Navigation block copies its class onto the inner <ul> too.
 const PILL_NAV = 'nav.dsg-pill-nav';
 const REGION = 'main[data-wp-router-region]';
 
-// The latest navigation started; an older one that finishes later is ignored.
+// Lets a slow, superseded navigation be ignored when it finishes.
 let latestHref = '';
 
-/**
- * Load the router only when it's first needed (hover or click).
- *
- * @return {Promise<Object>} The router's actions.
- */
 async function router() {
 	const { actions } = await import( '@wordpress/interactivity-router' );
 	return actions;
 }
 
-/* Menu: current link and pill ------------------------------------------ */
-
-/**
- * Mark the menu links that point to the given page as current.
- *
- * @param {string} pagePath Path of the page being shown.
- */
 function markCurrentLinks( pagePath ) {
-	// The Navigation block's links, and the phone menu's (dsg/header-actions).
 	document
 		.querySelectorAll(
 			'.wp-block-navigation-item > a[href], .site-menu__item > a[href]'
@@ -72,14 +42,11 @@ function markCurrentLinks( pagePath ) {
 }
 
 /**
- * Move a menu's pill under a link (or hide it when no link is current).
+ * Move a menu's pill under a link, or hide it.
  *
- * The pill's position is passed to CSS as custom properties; the theme's
- * style.css does the drawing and the sliding transition.
- *
- * @param {HTMLElement}      nav     A pill menu.
- * @param {HTMLElement|null} link    The link to move under.
- * @param {boolean}          animate False to jump without sliding (first paint, resizes).
+ * @param {HTMLElement}      nav
+ * @param {HTMLElement|null} link
+ * @param {boolean}          animate False to jump without sliding.
  */
 function movePill( nav, link, animate = true ) {
 	const pill = nav.querySelector( '.dsg-nav-pill' );
@@ -92,7 +59,7 @@ function movePill( nav, link, animate = true ) {
 		return;
 	}
 
-	// The pill is positioned inside the bar's border, so measure from there.
+	// Positioned inside the bar's border, so offset by clientLeft/Top.
 	const bar = pill.parentElement;
 	const box = bar.getBoundingClientRect();
 	const target = link.getBoundingClientRect();
@@ -107,28 +74,19 @@ function movePill( nav, link, animate = true ) {
 	pill.classList.add( 'is-visible' );
 }
 
-/**
- * Put every pill under its menu's current link.
- *
- * @param {boolean} animate False to jump without sliding.
- */
 function placePills( animate ) {
 	document.querySelectorAll( PILL_NAV ).forEach( ( nav ) => {
 		movePill( nav, nav.querySelector( 'a[aria-current="page"]' ), animate );
 	} );
 }
 
-/* Things outside the router's reach ------------------------------------ */
-
 const PROTECTED_EMAIL_LINK = 'a[href^="/cdn-cgi/l/email-protection#"]';
 
 /**
- * Put back email addresses hidden by Cloudflare (see decodeCloudflareEmail).
+ * Decode Cloudflare-obfuscated emails, which its script only does on load.
+ * Changes text and attributes only: the router loses track of new elements.
  *
- * Only text and attributes are changed, never elements: the router keeps
- * its own copy of the page's elements and would lose track of new ones.
- *
- * @param {HTMLElement} root Where to look.
+ * @param {HTMLElement} root
  */
 function restoreEmails( root ) {
 	root.querySelectorAll( '[data-cfemail]' ).forEach( ( element ) => {
@@ -155,10 +113,9 @@ function restoreEmails( root ) {
 }
 
 /**
- * Point the admin bar's "Edit Page" and "Edit Site" at the page now shown.
- * The links come from <main> (see ClientNavigation::admin_bar_links()).
+ * Update per-page admin bar links (see ClientNavigation::admin_bar_links()).
  *
- * @param {HTMLElement} main The page's <main>.
+ * @param {HTMLElement} main
  */
 function syncAdminBar( main ) {
 	const root = document.getElementById( 'wp-admin-bar-root-default' );
@@ -177,7 +134,6 @@ function syncAdminBar( main ) {
 	Object.entries( links ).forEach( ( [ id, link ] ) => {
 		let item = document.getElementById( `wp-admin-bar-${ id }` );
 
-		// The first page had no such link: add it, as WordPress would.
 		if ( ! item && link ) {
 			item = document.createElement( 'li' );
 			item.id = `wp-admin-bar-${ id }`;
@@ -197,38 +153,19 @@ function syncAdminBar( main ) {
 	} );
 }
 
-/**
- * Fix what the router doesn't update after it swaps <main>.
- *
- * @param {HTMLElement} main The page's <main>.
- */
 function afterSwap( main ) {
 	restoreEmails( main );
 	syncAdminBar( main );
 }
 
-/* Navigation ----------------------------------------------------------- */
-
-/**
- * Close the phone menu (the dsg/header-actions block's dialog) if it's open.
- * Closing it hands focus back to the menu button; focusNewContent() then
- * moves it on to the new page.
- */
 function closeMobileMenu() {
 	document.querySelector( 'dialog.site-menu[open]' )?.close();
 }
 
-/**
- * Move keyboard and screen reader focus to the new page's heading, so the
- * next Tab starts at the new content instead of somewhere in the old one.
- *
- * @param {HTMLElement} main The page's <main>.
- */
 function focusNewContent( main ) {
 	const target = main.querySelector( 'h1' ) || main;
 
 	if ( ! target.hasAttribute( 'tabindex' ) ) {
-		// Focusable by script only, not by Tab; removed again once focus leaves.
 		target.setAttribute( 'tabindex', '-1' );
 		target.addEventListener(
 			'blur',
@@ -241,12 +178,11 @@ function focusNewContent( main ) {
 }
 
 /**
- * After a filter link: put focus back on the chip that was chosen (the
- * old one was replaced along with the rest of <main>).
+ * Refocus the chosen filter chip, which was replaced along with <main>.
  *
- * @param {HTMLElement} main The page's <main>.
+ * @param {HTMLElement} main
  * @param {string}      href The chip's href attribute.
- * @return {boolean} True when the chip was found and focused.
+ * @return {boolean} Whether the chip was found.
  */
 function focusFilter( main, href ) {
 	const chip = [ ...main.querySelectorAll( 'a[data-dsg-filter]' ) ].find(
@@ -257,26 +193,19 @@ function focusFilter( main, href ) {
 	return Boolean( chip );
 }
 
-/**
- * Replay an entrance animation (see style.css).
- *
- * @param {HTMLElement|null} element The element to animate.
- */
 function playEntrance( element ) {
 	if ( ! element ) {
 		return;
 	}
 	element.classList.remove( 'is-entering' );
-	// Reading a layout value restarts the CSS animation.
+	// Force a reflow so the animation restarts.
 	void element.offsetWidth; // eslint-disable-line no-void
 	element.classList.add( 'is-entering' );
 }
 
 /**
- * Show another page of the site without a full reload.
- *
- * @param {string} href         The page URL.
- * @param {string} [filterHref] For filter links: the chip's href attribute.
+ * @param {string} href
+ * @param {string} [filterHref] For filter chips: the chip's href attribute.
  */
 async function navigate( href, filterHref = '' ) {
 	const main = document.querySelector( REGION );
@@ -297,7 +226,6 @@ async function navigate( href, filterHref = '' ) {
 		main.removeAttribute( 'aria-busy' );
 	}
 
-	// Another link was clicked while this page was loading.
 	if ( latestHref !== href ) {
 		return;
 	}
@@ -307,7 +235,7 @@ async function navigate( href, filterHref = '' ) {
 	placePills( true );
 	closeMobileMenu();
 
-	// Filtering: stay where the visitor is, and only animate the cards.
+	// Filtering keeps scroll position and only animates the cards.
 	if ( filterHref && focusFilter( main, filterHref ) ) {
 		playEntrance(
 			main.querySelector( '.wp-block-dsg-project-grid__items' )
@@ -315,7 +243,7 @@ async function navigate( href, filterHref = '' ) {
 		return;
 	}
 
-	// The router scrolls to a #section by itself; otherwise start at the top.
+	// The router handles #hash scrolling itself.
 	if ( ! new URL( href, window.location.href ).hash ) {
 		window.scrollTo( { top: 0, behavior: 'instant' } );
 	}
@@ -323,8 +251,6 @@ async function navigate( href, filterHref = '' ) {
 	focusNewContent( main );
 	playEntrance( main );
 }
-
-/* Events --------------------------------------------------------------- */
 
 document.addEventListener( 'click', ( event ) => {
 	const link = event.target.closest?.( 'a' );
@@ -334,12 +260,11 @@ document.addEventListener( 'click', ( event ) => {
 
 	event.preventDefault();
 
-	// A link in the phone menu: close it now, not once the page has loaded.
 	if ( link.closest( '.site-menu' ) ) {
 		closeMobileMenu();
 	}
 
-	// Slide the pill right away, while the page loads.
+	// Slide the pill immediately, not after the fetch.
 	const nav = link.closest( PILL_NAV );
 	if ( nav ) {
 		movePill( nav, link, true );
@@ -353,7 +278,6 @@ document.addEventListener( 'click', ( event ) => {
 	);
 } );
 
-// Start downloading a page when the pointer or keyboard focus reaches its link.
 const prefetch = async ( event ) => {
 	const link = event.target.closest?.( 'a' );
 	if ( isRoutableLink( link ) ) {
@@ -363,14 +287,12 @@ const prefetch = async ( event ) => {
 document.addEventListener( 'pointerover', prefetch );
 document.addEventListener( 'focusin', prefetch );
 
-// Back/forward: the router swaps the content; keep the menu in step.
 window.addEventListener( 'popstate', () => {
 	markCurrentLinks( window.location.pathname );
 	placePills( true );
 } );
 
-// The router swaps a back/forward page in on its own schedule, so watch
-// <main> for it. (Link clicks call afterSwap() directly, in navigate().)
+// Back/forward swaps happen on the router's schedule, so observe <main>.
 const region = document.querySelector( REGION );
 if ( region ) {
 	let pending = false;
@@ -391,8 +313,7 @@ if ( region ) {
 	} );
 }
 
-// Place the pills without sliding: on load, once fonts change the link
-// widths, and whenever the menu changes size.
+// Re-measure once webfonts change link widths, and on resize.
 placePills( false );
 document.fonts?.ready.then( () => placePills( false ) );
 const resizeObserver = new window.ResizeObserver( () => placePills( false ) );

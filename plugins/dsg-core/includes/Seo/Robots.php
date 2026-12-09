@@ -1,6 +1,6 @@
 <?php
 /**
- * Which pages search engines should leave out.
+ * Robots meta adjustments.
  *
  * @package DSG\Core
  */
@@ -8,12 +8,7 @@
 namespace DSG\Core\Seo;
 
 /**
- * Adds "noindex, follow" to the robots meta tag WordPress prints:
- * search engines skip the page but still follow its links.
- *
- * Used for 404s, search results, filtered lists (?tech=), pages with
- * "Hide from search engines" ticked, and every page outside production
- * (see Context::is_noindex()).
+ * Adds "noindex, follow" where Context::is_noindex() says so.
  */
 class Robots {
 
@@ -27,9 +22,9 @@ class Robots {
 	}
 
 	/**
-	 * Add noindex where Context says so.
+	 * Filter the robots directives.
 	 *
-	 * @param array $robots Directives, e.g. array( 'max-image-preview' => 'large' ).
+	 * @param array $robots Directives.
 	 * @return array
 	 */
 	public function filter( array $robots ): array {
@@ -38,11 +33,10 @@ class Robots {
 		}
 
 		$robots['noindex'] = true;
-		// "Discourage search engines" sets nofollow; keep that if it's there.
+		// Respect nofollow from "Discourage search engines".
 		if ( empty( $robots['nofollow'] ) ) {
 			$robots['follow'] = true;
 		}
-		// Only matters for pages that are indexed.
 		unset( $robots['max-image-preview'] );
 
 		return $robots;

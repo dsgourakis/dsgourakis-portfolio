@@ -1,15 +1,3 @@
-/**
- * What the block looks like inside the editor.
- *
- * - Heading and tagline are edited on the canvas with RichText.
- *   To color a letter (the blue "D"), select it and use Highlight > Text
- *   in the toolbar. Shift+Enter adds a line break.
- * - The buttons are real core Button blocks (inner blocks), so links,
- *   labels and styles are edited the normal way.
- * - The monogram letter and the code tags are set in the sidebar.
- *
- * The markup matches render.php so the same CSS styles both.
- */
 import { __ } from '@wordpress/i18n';
 import {
 	useBlockProps,
@@ -19,10 +7,8 @@ import {
 } from '@wordpress/block-editor';
 import { PanelBody, TextControl, ToggleControl } from '@wordpress/components';
 
-// Only a Buttons group can go inside.
 const ALLOWED_BLOCKS = [ 'core/buttons' ];
 
-// A new Hero starts with an outlined "Contact me" and a plain "See work" link.
 const TEMPLATE = [
 	[
 		'core/buttons',

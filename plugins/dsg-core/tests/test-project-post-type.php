@@ -7,16 +7,10 @@
 
 use DSG\Core\PostTypes\Project;
 
-/**
- * Each method starting with "test_" is one test.
- * WP_UnitTestCase resets the database after every test, so tests never affect each other.
- */
+/** Project post type, taxonomy and meta. */
 class Test_Project_Post_Type extends WP_UnitTestCase {
 
-	/**
-	 * The test framework unregisters all meta keys after each test, so
-	 * register the Project details again before each one.
-	 */
+	/** Meta keys are unregistered after each test, so register them again. */
 	public function set_up() {
 		parent::set_up();
 		( new Project() )->register_meta();
@@ -59,7 +53,6 @@ class Test_Project_Post_Type extends WP_UnitTestCase {
 	}
 
 	public function test_project_can_be_tagged_with_technologies() {
-		// Factories create test content quickly.
 		$project_id = self::factory()->post->create( array( 'post_type' => Project::POST_TYPE ) );
 
 		wp_set_object_terms( $project_id, array( 'PHP', 'React' ), Project::TAXONOMY );

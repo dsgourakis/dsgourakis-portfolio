@@ -1,15 +1,6 @@
 <?php
 /**
- * Project Details: the frontend markup.
- *
- * Reads the Project's details (post meta, see PostTypes/Project.php) and
- * prints them as a description list. Empty details are left out; with
- * none at all, the block prints nothing.
- *
- * Available variables (WordPress provides them):
- * - $attributes: the block's data, as defined in block.json
- * - $content:    inner blocks' HTML (unused here)
- * - $block:      the WP_Block instance (its context holds the post ID)
+ * Project Details block.
  *
  * @package DSG\Core
  */
@@ -43,7 +34,6 @@ if ( ! $details ) {
 	return;
 }
 
-// Adds the block's class, alignment and any margin from the sidebar.
 $wrapper_attributes = get_block_wrapper_attributes();
 ?>
 <dl <?php echo wp_kses_data( $wrapper_attributes ); ?>>

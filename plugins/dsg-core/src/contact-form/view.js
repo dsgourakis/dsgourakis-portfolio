@@ -1,15 +1,6 @@
 /**
- * Contact form: send without leaving the page.
- *
- * The form already works without this file: it posts to admin-post.php
- * and the server redirects back. This script takes over when it loads:
- * - checks the fields first, and shows every error at once;
- * - sends the form to the REST endpoint (POST /wp-json/dsg/v1/contact);
- * - shows the result in the status line, which screen readers announce;
- * - moves focus to the first field with an error.
- *
- * State lives in the form's data-wp-context (see render.php). The error
- * texts come from the server, so they match its checks and translations.
+ * Progressive enhancement for the contact form: client-side validation and
+ * REST submission. Without it, the form still posts to admin-post.php.
  */
 import {
 	store,
@@ -23,13 +14,10 @@ import { validate, allFields, firstInvalid, FIELDS } from './utils.js';
 const { state } = store( 'dsg/contact-form', {
 	actions: {
 		/**
-		 * Check the fields, then send them. A generator, so the
-		 * Interactivity API keeps this form's context across `yield`.
+		 * A generator so the Interactivity API keeps context across `yield`;
+		 * withSyncEvent so preventDefault() runs before native submission.
 		 *
-		 * withSyncEvent: preventDefault() has to run straight away,
-		 * before the browser submits the form the normal way.
-		 *
-		 * @param {SubmitEvent} event The submit event.
+		 * @param {SubmitEvent} event
 		 */
 		submit: withSyncEvent( function* ( event ) {
 			event.preventDefault();
@@ -74,7 +62,6 @@ const { state } = store( 'dsg/contact-form', {
 					);
 				}
 			} catch {
-				// Offline, or the server didn't answer.
 				setStatus( context, state.messages.failed, 'error' );
 			} finally {
 				context.isSending = false;
@@ -82,9 +69,7 @@ const { state } = store( 'dsg/contact-form', {
 		} ),
 
 		/**
-		 * Clear a field's error as soon as it's edited.
-		 *
-		 * @param {InputEvent} event The input event, from any field.
+		 * @param {InputEvent} event
 		 */
 		clearError( event ) {
 			const context = getContext();
@@ -98,11 +83,7 @@ const { state } = store( 'dsg/contact-form', {
 	},
 
 	callbacks: {
-		/**
-		 * With JS running, this script checks the fields and shows the
-		 * errors in the page. Turn off the browser's own error bubbles,
-		 * which disappear and don't reach every screen reader.
-		 */
+		/** Native validation bubbles don't reach every screen reader; use ours. */
 		init() {
 			getElement().ref.noValidate = true;
 		},
@@ -110,11 +91,9 @@ const { state } = store( 'dsg/contact-form', {
 } );
 
 /**
- * Show an error per field (or clear them all), and focus the first one.
- *
- * @param {Object}                 context The form's context.
- * @param {HTMLFormElement}        form    The form.
- * @param {Object<string, string>} errors  Errors keyed by field.
+ * @param {Object}                 context
+ * @param {HTMLFormElement}        form
+ * @param {Object<string, string>} errors
  * @param {string}                 [text]  Status line text.
  */
 function showErrors( context, form, errors, text = '' ) {
@@ -133,11 +112,9 @@ function showErrors( context, form, errors, text = '' ) {
 }
 
 /**
- * Set the status line's text and look.
- *
- * @param {Object} context The form's context.
- * @param {string} text    What to say.
- * @param {string} [kind]  'sent', 'error', or nothing for neutral text.
+ * @param {Object} context
+ * @param {string} text
+ * @param {string} [kind]  'sent', 'error', or neutral.
  */
 function setStatus( context, text, kind ) {
 	context.statusText = text;

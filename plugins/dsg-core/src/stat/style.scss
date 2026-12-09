@@ -1,12 +1,4 @@
-/**
- * Editor + frontend styles. Values come from theme.json custom properties,
- * with fallbacks in case the block is used with another theme.
- *
- * Stats always sit inside a Stats block (block.json "parent"), which
- * owns the grid and resets the counter. This file only styles one card:
- * - The FIRST Stat is the highlight: big title, no pre-title.
- * - Every other Stat gets a counter before its pre-title: "01 / build".
- */
+/** The parent Stats block owns the grid and resets the counter. */
 
 .wp-block-dsg-stat {
 	display: flex;
@@ -25,12 +17,11 @@
 		font-size: var(--wp--preset--font-size--x-small, 0.8125rem);
 		color: var(--wp--preset--color--accent, currentcolor);
 
-		// The counter. `/ ""` is its alt text: empty, so screen readers skip it.
+		// Empty alt text hides the counter from screen readers.
 		&::before {
 			content: counter(dsg-stat, decimal-leading-zero) " / " / "";
 		}
 
-		// No pre-title typed: show just the number.
 		&:empty::before {
 			content: counter(dsg-stat, decimal-leading-zero) / "";
 		}
@@ -51,7 +42,6 @@
 		color: var(--wp--preset--color--muted, inherit);
 	}
 
-	// The highlight: first Stat in its container.
 	&:first-child {
 		gap: 0.5rem;
 		counter-increment: none;

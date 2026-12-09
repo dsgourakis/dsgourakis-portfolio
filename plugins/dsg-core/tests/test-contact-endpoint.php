@@ -8,9 +8,7 @@
 use DSG\Core\Contact\ContactForm;
 use DSG\Core\Contact\FallbackHandler;
 
-/**
- * Checks both ways a message can arrive return the right result.
- */
+/** REST endpoint and no-JS fallback. */
 class Test_Contact_Endpoint extends WP_UnitTestCase {
 
 	private const ROUTE = '/dsg/v1/contact';
@@ -22,7 +20,7 @@ class Test_Contact_Endpoint extends WP_UnitTestCase {
 	}
 
 	/**
-	 * A valid submission, as if the form was loaded 10 seconds ago.
+	 * A valid submission with a 10-second-old token.
 	 *
 	 * @param array $overrides Fields to change.
 	 * @return array
@@ -40,7 +38,7 @@ class Test_Contact_Endpoint extends WP_UnitTestCase {
 	}
 
 	/**
-	 * POST to the endpoint as JSON, like the block's script does.
+	 * POST JSON to the endpoint.
 	 *
 	 * @param array $body Fields.
 	 * @return WP_REST_Response

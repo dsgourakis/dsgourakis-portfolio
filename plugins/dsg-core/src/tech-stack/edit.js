@@ -1,18 +1,3 @@
-/**
- * What the block looks like inside the editor.
- *
- * - The label is edited on the canvas with RichText.
- * - The chips are an array attribute, edited in the sidebar: each chip is a
- *   text field with move up / move down / remove buttons, plus a field to
- *   add a new one. The canvas shows the chips as they will look on the site.
- *
- * - "Use the Project's technologies" (sidebar toggle) replaces the chips with
- *   the current Project's Technology terms, for the Project page template.
- *
- * React concepts used here: arrays in attributes (always replaced with a new
- * array, never changed in place), local state for the "new chip" field, and
- * lists rendered with map() and a `key`.
- */
 import { __, sprintf } from '@wordpress/i18n';
 import { useState } from '@wordpress/element';
 import { useSelect } from '@wordpress/data';
@@ -33,14 +18,12 @@ import {
 
 import { addItem, updateItem, removeItem, moveItem, cleanItems } from './utils';
 
-// Shown in the Site Editor's template, where there's no Project yet.
+// Site Editor template preview.
 const SAMPLE_TERMS = [ 'WordPress', 'PHP', 'JavaScript' ];
 
 /**
- * The Technology term names of a Project, for the editor preview.
- *
- * @param {number|undefined} postId  Project ID from the block context.
- * @param {boolean}          enabled Whether to look them up at all.
+ * @param {number|undefined} postId
+ * @param {boolean}          enabled
  * @return {string[]} Term names.
  */
 function useProjectTerms( postId, enabled ) {
@@ -68,7 +51,6 @@ export default function Edit( { attributes, setAttributes, context } ) {
 	const projectTerms = useProjectTerms( context?.postId, fromProject );
 	const shownItems = fromProject ? projectTerms : items;
 
-	// What the user is typing in the "Add a technology" field.
 	const [ newItem, setNewItem ] = useState( '' );
 
 	const blockProps = useBlockProps();
@@ -104,8 +86,7 @@ export default function Edit( { attributes, setAttributes, context } ) {
 					<PanelBody title={ __( 'Chips', 'dsg-core' ) }>
 						<Flex direction="column" gap={ 2 }>
 							{ items.map( ( item, index ) => (
-								// Index as key is fine here: the fields hold no
-								// state of their own, their value comes from `items`.
+								// Index keys are fine: the fields are fully controlled.
 								<Flex key={ index } gap={ 1 } align="center">
 									<FlexBlock>
 										<TextControl
@@ -130,7 +111,7 @@ export default function Edit( { attributes, setAttributes, context } ) {
 													)
 												)
 											}
-											// A chip emptied out is removed when the field loses focus.
+											// Emptied chips are removed on blur.
 											onBlur={ () =>
 												setItems( cleanItems( items ) )
 											}

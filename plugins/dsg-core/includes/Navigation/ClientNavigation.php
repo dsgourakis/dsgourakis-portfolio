@@ -1,6 +1,6 @@
 <?php
 /**
- * Client-side navigation: moving between pages without a full reload.
+ * Client-side navigation.
  *
  * @package DSG\Core
  */
@@ -10,32 +10,16 @@ namespace DSG\Core\Navigation;
 use WP_HTML_Tag_Processor;
 
 /**
- * Uses the router that ships with WordPress (Interactivity API) to swap only
- * the page's <main> when an internal link is clicked. The header and footer
- * stay on screen, so the menu's pill can slide to the new link.
- *
- * - PHP (this class): marks <main> as the area the router replaces, marks the
- *   current menu link, and loads the script.
- * - JS (assets/client-navigation/): catches link clicks, asks the router for
- *   the new page, then scrolls, moves focus and updates the menu.
- *
- * Without JavaScript, or in a browser that fails, links work as normal links.
+ * Server side of the Interactivity API router setup: swaps only <main> on
+ * internal navigation, so the header (and its menu pill) persists.
  */
 class ClientNavigation {
 
-	/**
-	 * Script module ID.
-	 */
 	public const SCRIPT_ID = 'dsg-core/client-navigation';
 
-	/**
-	 * Class that turns a Navigation block into the pill menu.
-	 */
 	public const PILL_CLASS = 'dsg-pill-nav';
 
-	/**
-	 * Admin bar items that change from page to page ("Edit Page", "Edit Site").
-	 */
+	// Admin bar items that differ per page.
 	public const ADMIN_BAR_NODES = array( 'edit', 'site-editor' );
 
 	/**
@@ -51,10 +35,7 @@ class ClientNavigation {
 	}
 
 	/**
-	 * Load the script module on the frontend.
-	 *
-	 * The router is a dynamic import: it is only downloaded once someone
-	 * hovers or clicks an internal link.
+	 * Load the script module; the router itself is imported on demand.
 	 *
 	 * @return void
 	 */
@@ -74,10 +55,8 @@ class ClientNavigation {
 	}
 
 	/**
-	 * Mark every template's <main> as the area the router swaps.
-	 *
-	 * Done here rather than in the template files, so the Site Editor
-	 * doesn't see unknown attributes and flag the Group block as invalid.
+	 * Mark <main> as the router region. Done here, not in templates, because
+	 * the Site Editor flags unknown attributes as invalid block markup.
 	 *
 	 * @param string $block_content The Group block's HTML.
 	 * @param array  $block         The block's data.
@@ -93,9 +72,7 @@ class ClientNavigation {
 			$tags->set_attribute( 'data-wp-interactive', 'dsg-core/client-navigation' );
 			$tags->set_attribute( 'data-wp-router-region', 'dsg-core/main' );
 
-			// Lets CSS style the rest of the page per page, e.g. hiding the
-			// footer's contact card on /contact/. <main> is swapped on every
-			// client-side page change, so this stays correct without a reload.
+			// For per-page CSS outside <main>, e.g. hiding the footer card on /contact/.
 			$queried = get_queried_object();
 			if ( $queried instanceof \WP_Post && is_page() ) {
 				$tags->set_attribute( 'data-page', $queried->post_name );
@@ -111,16 +88,10 @@ class ClientNavigation {
 	}
 
 	/**
-	 * The admin bar links that depend on the page being shown, for the JS
-	 * to copy into the admin bar after a client-side page change.
+	 * Per-page admin bar links, for the JS to update after navigation; the
+	 * admin bar is outside the router region, so "Edit Page" would go stale.
 	 *
-	 * The admin bar is outside <main>, so the router never updates it:
-	 * without this, "Edit Page" would keep pointing to the first page
-	 * loaded. The links are built by WordPress's own admin bar functions,
-	 * on a separate admin bar, so they match what a full page load shows.
-	 *
-	 * @return array|null Each node's title and href (null when the page has
-	 *                    no such link), or null when the admin bar is hidden.
+	 * @return array|null Null when the admin bar is hidden.
 	 */
 	public static function admin_bar_links(): ?array {
 		if ( ! is_admin_bar_showing() || ! class_exists( 'WP_Admin_Bar' ) ) {
@@ -144,12 +115,8 @@ class ClientNavigation {
 	}
 
 	/**
-	 * Mark a menu link as current when it points to the page being shown.
-	 *
-	 * WordPress only does this for links to a specific page or post. This
-	 * also covers custom links, like "/portfolio/", and keeps "Work" current
-	 * on a single project too. The JS applies the same rule after each
-	 * client-side page change (see isCurrentPath in utils.js).
+	 * Mark custom menu links as current, which core doesn't. Mirrors
+	 * isCurrentPath() in client-navigation/utils.js.
 	 *
 	 * @param string $block_content The Navigation Link block's HTML.
 	 * @param array  $block         The block's data.
@@ -174,11 +141,8 @@ class ClientNavigation {
 	}
 
 	/**
-	 * Add the sliding pill to Navigation blocks that have the pill class.
-	 *
-	 * It is printed by PHP (not created by JS) because the Navigation block
-	 * is controlled by the Interactivity API, which could remove elements
-	 * that JS adds later. It is decoration only, hidden from screen readers.
+	 * Add the pill element server-side; the Interactivity API may discard
+	 * nodes injected into the Navigation block by JS.
 	 *
 	 * @param string $block_content The Navigation block's HTML.
 	 * @param array  $block         The block's data.
@@ -200,10 +164,7 @@ class ClientNavigation {
 	}
 
 	/**
-	 * Whether a menu link counts as current for a page.
-	 *
-	 * "/" is only current on the homepage; any other link is also current
-	 * on pages below it ("/portfolio/" on "/portfolio/some-project/").
+	 * Whether a link path is current: exact for "/", prefix match otherwise.
 	 *
 	 * @param string $link_path Path the link points to.
 	 * @param string $page_path Path of the page being shown.
@@ -221,7 +182,7 @@ class ClientNavigation {
 	}
 
 	/**
-	 * The path of a URL on this site, or null for other sites and hash-only links.
+	 * Path of a same-site URL, or null.
 	 *
 	 * @param string $url A full or relative URL.
 	 * @return string|null

@@ -1,7 +1,6 @@
 <?php
 /**
- * Theme setup. A block theme needs very little PHP:
- * design lives in theme.json, layout in templates/ and parts/.
+ * Theme setup.
  *
  * @package DSG\Theme
  */
@@ -31,17 +30,13 @@ add_action( 'wp_enqueue_scripts', 'dsg_theme_enqueue_styles' );
 function dsg_theme_setup() {
 	add_editor_style( 'style.css' );
 
-	// Pages use their excerpt as the intro text under the title (see templates/page.html).
+	// Used as the intro under the title.
 	add_post_type_support( 'page', 'excerpt' );
 }
 add_action( 'after_setup_theme', 'dsg_theme_setup' );
 
 /**
- * Names and descriptions for the theme's own templates in the Site Editor.
- *
- * WordPress names the standard templates (front-page, page, 404…) itself;
- * any other file would show up as its bare file name. Templates picked from
- * a page's Template panel (e.g. "Reading") are named in theme.json instead.
+ * Site Editor names for custom templates core doesn't know.
  *
  * @param array $types Template slug => title and description.
  * @return array
@@ -72,14 +67,12 @@ function dsg_theme_template_types( $types ) {
 add_filter( 'default_template_types', 'dsg_theme_template_types' );
 
 /**
- * On pages, show the Excerpt block only when an excerpt was written.
- *
- * Without this, WordPress makes one up from the first words of the page
- * content, and the intro would repeat the text right below it.
+ * Hide the page Excerpt block unless an excerpt was written; the generated
+ * one would repeat the content below it.
  *
  * @param string   $block_content The block's HTML.
  * @param array    $block         The block's data.
- * @param WP_Block $instance      The block instance, which knows which post it's showing.
+ * @param WP_Block $instance      The block instance.
  * @return string
  */
 function dsg_theme_page_excerpt_only_if_written( $block_content, $block, $instance ) {
@@ -94,11 +87,8 @@ function dsg_theme_page_excerpt_only_if_written( $block_content, $block, $instan
 add_filter( 'render_block_core/post-excerpt', 'dsg_theme_page_excerpt_only_if_written', 10, 3 );
 
 /**
- * Preload the main font, so the hero heading doesn't flash in the fallback.
- *
- * Only Schibsted Grotesk: it's the big text above the fold. JetBrains Mono
- * is used for small labels, and preloading it too would compete for bandwidth.
- * The @font-face rules themselves come from theme.json.
+ * Preload the heading font only; preloading the mono font too would compete
+ * for bandwidth above the fold.
  *
  * @param array $resources Resources WordPress will preload.
  * @return array
@@ -108,7 +98,7 @@ function dsg_theme_preload_fonts( $resources ) {
 		'href'        => get_theme_file_uri( 'assets/fonts/schibsted-grotesk-latin-wght-normal.woff2' ),
 		'as'          => 'font',
 		'type'        => 'font/woff2',
-		'crossorigin' => 'anonymous', // Fonts are always fetched in CORS mode; without this the preload is wasted.
+		'crossorigin' => 'anonymous', // Fonts load in CORS mode; without this the preload is wasted.
 	);
 
 	return $resources;
@@ -116,12 +106,11 @@ function dsg_theme_preload_fonts( $resources ) {
 add_filter( 'wp_preload_resources', 'dsg_theme_preload_fonts' );
 
 /**
- * Extra block styles. Their CSS lives in style.css.
+ * Extra block styles, styled in style.css.
  *
  * @return void
  */
 function dsg_theme_register_block_styles() {
-	// A button that looks like a plain link, e.g. "See work ↓" next to a real button.
 	register_block_style(
 		'core/button',
 		array(
@@ -132,28 +121,11 @@ function dsg_theme_register_block_styles() {
 }
 add_action( 'init', 'dsg_theme_register_block_styles' );
 
-/*
- * Light/dark toggle.
- *
- * Visitors get their system setting (prefers-color-scheme) until they pick
- * one with the toggle; that choice is saved in localStorage and wins from
- * then on. Dark is the fallback: theme.json holds the dark palette. In light,
- * <html> gets data-theme="light" and the light palette from
- * styles/light.json is swapped in as CSS variables. The button is printed by dsg-core's dsg/header-actions block and its script is in
- * assets/js/color-scheme.js.
- */
-
-/**
- * Key the choice is saved under. The script module uses the same one.
- */
+// localStorage key; must match assets/js/color-scheme.js.
 const DSG_THEME_SCHEME_KEY = 'dsg-color-scheme';
 
 /**
- * Pick the scheme before anything is painted: the saved choice if there is
- * one, otherwise the system setting.
- *
- * Inline and first in <head>, so a visitor in light mode doesn't see a
- * flash of dark on every page load.
+ * Inline in <head> so the saved or system scheme applies before first paint.
  *
  * @return void
  */
@@ -168,12 +140,8 @@ function dsg_theme_print_color_scheme_script() {
 add_action( 'wp_head', 'dsg_theme_print_color_scheme_script', 1 );
 
 /**
- * CSS that swaps in the light palette when data-theme="light" is set.
- *
- * Built from styles/light.json, so the light colors are defined in one
- * place (the same file the Site Editor offers as the "Light" style).
- * `:root[data-theme]` is more specific than the `:root` WordPress prints
- * the dark palette on, so it wins regardless of load order.
+ * Light palette CSS, generated from styles/light.json. `:root[data-theme]`
+ * outranks core's `:root` regardless of order.
  *
  * @return string
  */
@@ -190,10 +158,7 @@ function dsg_theme_light_scheme_css() {
 }
 
 /**
- * Load the light palette and the toggle's script on the frontend.
- *
- * The script is a module so it keeps working with client-side navigation
- * (see docs/header-and-navigation.md).
+ * Load the light palette and the toggle script.
  *
  * @return void
  */
@@ -210,9 +175,7 @@ function dsg_theme_enqueue_color_scheme() {
 add_action( 'wp_enqueue_scripts', 'dsg_theme_enqueue_color_scheme' );
 
 /**
- * A small "Mar <3" in the browser console, for Mar. Carried over from the
- * old site. A module runs once per visit, not on every client-side
- * navigation.
+ * Console easter egg carried over from the old site.
  *
  * @return void
  */
@@ -227,10 +190,7 @@ function dsg_theme_enqueue_mar() {
 add_action( 'wp_enqueue_scripts', 'dsg_theme_enqueue_mar' );
 
 /**
- * The theme's own favicon, so browsers don't show the WordPress "W".
- *
- * Skipped when a Site Icon is set in the admin, which then takes over.
- * favicon.svg is the source; the PNGs and favicon.ico are rendered from it.
+ * Theme favicon, unless a Site Icon is set.
  *
  * @return void
  */
@@ -252,10 +212,7 @@ add_action( 'admin_head', 'dsg_theme_print_favicon_links' );
 add_action( 'login_head', 'dsg_theme_print_favicon_links' );
 
 /**
- * Requests for /favicon.ico (feed readers, old browsers, bookmarks) get the
- * theme's icon instead of WordPress's default.
- *
- * Runs before core's own handler, which would redirect to the "W" logo.
+ * Serve /favicon.ico before core redirects it to the WordPress logo.
  *
  * @return void
  */

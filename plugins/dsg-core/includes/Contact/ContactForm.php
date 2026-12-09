@@ -1,6 +1,6 @@
 <?php
 /**
- * The contact form's submission handling, shared by both ways in.
+ * Contact form submission handling.
  *
  * @package DSG\Core
  */
@@ -12,50 +12,22 @@ use WP_Error;
 /**
  * Checks, saves and emails one contact form submission.
  *
- * Two routes call handle(): the REST endpoint (ContactEndpoint, used by
- * the block's JS) and a plain form post (FallbackHandler, when JS is off).
- * Both get the same checks and the same results.
- *
- * Spam protection, cheapest first:
- * - Honeypot: a field people can't see. Bots that fill it are told the
- *   message was sent, so they learn nothing.
- * - Timing: the form carries a signed timestamp. A form sent back within
- *   a couple of seconds of loading was filled in by a script.
- * - Rate limit: a few messages per visitor per hour.
- *
- * Every message is saved as a private post before it's emailed, so a
- * failed email never loses one.
+ * Shared by the REST endpoint and the no-JS fallback. Messages are saved
+ * as private posts before mailing, so a failed email never loses one.
  */
 class ContactForm {
 
-	/**
-	 * Name of the honeypot field. Something a bot would want to fill in.
-	 */
 	public const HONEYPOT = 'website';
 
-	/**
-	 * Name of the signed timestamp field.
-	 */
 	public const TOKEN = 'dsg_token';
 
-	/**
-	 * A form sent back faster than this (seconds) was not filled in by a person.
-	 */
+	// Anything submitted faster than this many seconds after load is a bot.
 	public const MIN_SECONDS = 2;
 
-	/**
-	 * How many messages one visitor can send per window.
-	 */
 	public const RATE_LIMIT = 5;
 
-	/**
-	 * Length of the rate-limit window, in seconds.
-	 */
 	public const RATE_WINDOW = HOUR_IN_SECONDS;
 
-	/**
-	 * Longest allowed value per field, in characters.
-	 */
 	public const MAX_LENGTH = array(
 		'name'    => 100,
 		'email'   => 254,
@@ -70,7 +42,7 @@ class ContactForm {
 	 * @return true|WP_Error True when the message was accepted.
 	 */
 	public function handle( array $input, string $client_ip ) {
-		// A filled honeypot or an instant reply: pretend it worked.
+		// Bots get a fake success so they learn nothing.
 		if ( '' !== trim( (string) ( $input[ self::HONEYPOT ] ?? '' ) ) ) {
 			return true;
 		}
@@ -109,21 +81,15 @@ class ContactForm {
 			update_post_meta( $post_id, Messages::META_MAIL_SENT, $sent ? 1 : 0 );
 		}
 
-		/*
-		 * Accepted even if both failed: the visitor did nothing wrong, and
-		 * telling them to try again would only send duplicates.
-		 */
+		// Accepted even if both failed: a retry would only send duplicates.
 		return true;
 	}
 
 	/**
-	 * Clean the fields and check them.
-	 *
-	 * Every field is checked, so all problems can be shown at once.
+	 * Sanitize and validate all fields, collecting every error.
 	 *
 	 * @param array $input Raw submitted fields (unslashed).
-	 * @return array|WP_Error The clean fields (name, email, message), or a
-	 *                        WP_Error whose data has a message per field.
+	 * @return array|WP_Error Clean fields, or an error with per-field messages.
 	 */
 	public static function validate( array $input ) {
 		$fields = array(
@@ -170,10 +136,7 @@ class ContactForm {
 	}
 
 	/**
-	 * Every message the form can show, keyed by name.
-	 *
-	 * Used here and handed to the block's script, so checks in the browser
-	 * show exactly the same (translated) text as checks on the server.
+	 * Form messages, shared with the block's script so client and server match.
 	 *
 	 * @return array<string, string>
 	 */
@@ -267,11 +230,9 @@ class ContactForm {
 	/**
 	 * The sender's IP address.
 	 *
-	 * Behind Cloudflare, REMOTE_ADDR is only the visitor's address if the
-	 * server restores it (e.g. mod_remoteip). If it doesn't, every visitor
-	 * would share Cloudflare's few addresses and the rate limit with them.
-	 * The filter lets the server's setup decide, without trusting headers
-	 * that anyone could send.
+	 * Behind Cloudflare, REMOTE_ADDR is only the visitor's if the server
+	 * restores it (mod_remoteip); the filter lets hosting decide instead of
+	 * trusting spoofable headers.
 	 *
 	 * @return string
 	 */

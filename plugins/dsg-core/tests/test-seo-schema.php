@@ -22,7 +22,7 @@ class Test_Seo_Schema extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The graph's nodes by @type.
+	 * Graph nodes keyed by @type.
 	 *
 	 * @return array
 	 */

@@ -1,6 +1,6 @@
 <?php
 /**
- * Main plugin class: connects every feature to WordPress.
+ * Main plugin class.
  *
  * @package DSG\Core
  */
@@ -22,7 +22,7 @@ use DSG\Core\Seo;
 use DSG\Core\Settings\ResumeLink;
 
 /**
- * Boots the plugin. Each feature lives in its own class and registers its own hooks.
+ * Boots the plugin.
  */
 final class Plugin {
 
@@ -76,7 +76,7 @@ final class Plugin {
 		( new FallbackHandler() )->register_hooks();
 		( new CloudflareAnalytics() )->register_hooks();
 
-		// SEO plugins print their own tags; never print them twice.
+		// Avoid duplicate tags when a full SEO plugin is active.
 		if ( ! self::has_seo_plugin() ) {
 			( new Seo\Fields() )->register_hooks();
 			( new Seo\Settings() )->register_hooks();
@@ -90,9 +90,8 @@ final class Plugin {
 	/**
 	 * Whether Yoast SEO or Rank Math is active.
 	 *
-	 * Plugins load in alphabetical order, so this plugin ("dsg-core") boots
-	 * before "seo-by-rank-math" and "wordpress-seo" have defined anything.
-	 * The check therefore looks at the active plugins list instead.
+	 * Reads the option because they load after dsg-core (alphabetically),
+	 * so their constants aren't defined yet.
 	 *
 	 * @return bool
 	 */

@@ -1,11 +1,3 @@
-/**
- * What the block looks like inside the editor.
- *
- * React concepts used here:
- * - props: WordPress passes `attributes` (the saved data) and `setAttributes` (to change it).
- * - state: `technologiesText` keeps what the user is typing until they leave the field.
- * - components: RichText, InspectorControls and our own ImagePicker are React components.
- */
 import { __ } from '@wordpress/i18n';
 import { useState } from '@wordpress/element';
 import {
@@ -27,7 +19,7 @@ export default function Edit( { attributes, setAttributes } ) {
 	const { title, summary, url, imageAlt, technologies, featured } =
 		attributes;
 
-	// Local state: the raw text in the "Technologies" field while typing.
+	// Raw text while typing; parsed on blur.
 	const [ technologiesText, setTechnologiesText ] = useState(
 		formatTechnologies( technologies )
 	);

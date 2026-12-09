@@ -1,15 +1,6 @@
 <?php
 /**
- * Project Card: the frontend markup.
- *
- * Dynamic block: WordPress runs this file every time the block is shown,
- * so changing the markup here updates every card on the site at once.
- * The post only stores the data: <!-- wp:dsg/project-card {"title":"…"} /-->
- *
- * Available variables (WordPress provides them):
- * - $attributes: the block's data, as defined in block.json
- * - $content:    inner blocks' HTML (unused here)
- * - $block:      the WP_Block instance
+ * Project Card block.
  *
  * @package DSG\Core
  */
@@ -24,7 +15,6 @@ $technologies = $attributes['technologies'] ?? array();
 $featured     = ! empty( $attributes['featured'] );
 $priority     = ! empty( $attributes['imagePriority'] );
 
-// Adds the block's class plus any color/spacing chosen in the sidebar.
 $wrapper_attributes = get_block_wrapper_attributes(
 	$featured ? array( 'class' => 'is-featured' ) : array()
 );
@@ -37,19 +27,8 @@ $wrapper_attributes = get_block_wrapper_attributes(
 			<?php endif; ?>
 			<?php
 			if ( $image_id ) {
-				/*
-				 * Outputs srcset too, so browsers download the right size.
-				 *
-				 * Loading: with imagePriority (the Project Grid sets it on its
-				 * first card), the image loads right away at high priority.
-				 * Otherwise WordPress decides. Inside post content it leaves the
-				 * first images eager; elsewhere (the Portfolio archive template)
-				 * it lazy-loads them all, which is why the grid flags the first card.
-				 *
-				 * `sizes` describes how wide the image is shown (see style.scss
-				 * and the grid's 781px breakpoint), so the browser doesn't pick
-				 * the 1024px file for a half-width card
-				 */
+				// WordPress lazy-loads every image in templates, so the grid flags
+				// the first card (imagePriority). `sizes` matches style.scss.
 				echo wp_get_attachment_image(
 					$image_id,
 					'large',

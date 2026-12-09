@@ -1,5 +1,4 @@
-# Always store and check out text files with LF line endings.
-# Important on Windows: Docker (Linux), PHPCS and shell scripts expect LF.
+# LF everywhere: Docker, PHPCS and shell scripts expect it, even on Windows.
 * text=auto eol=lf
 
 *.png binary

@@ -23,7 +23,6 @@ define( 'DSG_CORE_DIR', plugin_dir_path( __FILE__ ) );
 
 $dsg_core_autoloader = DSG_CORE_DIR . 'vendor/autoload.php';
 
-// Composer creates vendor/autoload.php. Without it, show a notice instead of a fatal error.
 if ( ! file_exists( $dsg_core_autoloader ) ) {
 	add_action(
 		'admin_notices',

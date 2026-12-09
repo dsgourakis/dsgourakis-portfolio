@@ -15,16 +15,8 @@ use WP_REST_Server;
 /**
  * The route the contact form block's JS posts to.
  *
- * Open to everyone, with no nonce: visitors aren't logged in, so there's
- * no account to protect from forged requests, and a nonce printed into a
- * cached page goes stale and would block real messages. ContactForm's
- * honeypot, timing check and rate limit do the protecting.
- *
- * Replies:
- * - 200 { message }                  Accepted.
- * - 400 { code, message, data.fields } A field is missing or invalid.
- * - 400 { code, message }            The form expired.
- * - 429 { code, message }            Too many messages.
+ * No nonce: visitors are logged out, so there's nothing to forge, and a
+ * nonce in a cached page goes stale. ContactForm's spam checks cover it.
  */
 class ContactEndpoint {
 
@@ -41,10 +33,8 @@ class ContactEndpoint {
 	}
 
 	/**
-	 * Register the route.
-	 *
-	 * Fields are declared as strings but not required here: ContactForm
-	 * checks them all at once, so the form can show every problem together.
+	 * Register the route. Fields aren't marked required so ContactForm can
+	 * report every error at once.
 	 *
 	 * @return void
 	 */

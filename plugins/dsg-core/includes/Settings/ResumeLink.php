@@ -1,6 +1,6 @@
 <?php
 /**
- * The Resume link: one site-wide setting that any button can use.
+ * Resume PDF setting, /cv.pdf endpoint and block binding.
  *
  * @package DSG\Core
  */
@@ -10,34 +10,17 @@ namespace DSG\Core\Settings;
 use WP_Block;
 
 /**
- * Stores which PDF is the resume, and feeds its URL to blocks.
- *
- * - Setting: Settings > General > Resume.
- * - Permanent URL: /cv.pdf always serves the chosen PDF.
- * - Block binding: a Button bound to the "dsg-core/resume" source gets
- *   /cv.pdf as its link.
+ * Serves the chosen resume PDF at /cv.pdf and exposes it as a block
+ * bindings source for Buttons.
  */
 class ResumeLink {
 
-	/**
-	 * Option name. Holds an attachment ID, 0 when none is set.
-	 */
 	public const OPTION = 'dsg_resume_id';
 
-	/**
-	 * Block bindings source name.
-	 */
 	public const SOURCE = 'dsg-core/resume';
 
-	/**
-	 * The permanent path, relative to the site's home URL.
-	 */
 	public const PATH = 'cv.pdf';
 
-	/**
-	 * How long browsers and CDNs may reuse the PDF without asking again.
-	 * Short, so a new version shows up within the hour.
-	 */
 	private const MAX_AGE = HOUR_IN_SECONDS;
 
 	/**
@@ -55,7 +38,7 @@ class ResumeLink {
 	}
 
 	/**
-	 * Register the option. On "init" (not "admin_init") so the REST API knows it too.
+	 * Register the option. On init, not admin_init, so REST sees it.
 	 *
 	 * @return void
 	 */
@@ -74,7 +57,7 @@ class ResumeLink {
 	}
 
 	/**
-	 * Register the "dsg-core/resume" source for block bindings.
+	 * Register the block bindings source.
 	 *
 	 * @return void
 	 */
@@ -161,10 +144,9 @@ class ResumeLink {
 	}
 
 	/**
-	 * The resume's permanent URL (/cv.pdf), or null when none is set or the file is gone.
+	 * The /cv.pdf URL, or null when there's no resume.
 	 *
-	 * Also the bindings callback, which is why it returns null rather than "":
-	 * null tells WordPress to leave the block's own value alone.
+	 * Also the bindings callback: null (not "") keeps the block's own value.
 	 *
 	 * @return string|null
 	 */
@@ -189,11 +171,7 @@ class ResumeLink {
 	}
 
 	/**
-	 * Answer requests for /cv.pdf with the current resume.
-	 *
-	 * Runs on "parse_request": WordPress has worked out the requested path
-	 * but hasn't queried posts yet. No rewrite rule needed, so nothing to
-	 * flush. Any other path, or no resume set, falls through untouched.
+	 * Serve /cv.pdf. Hooked on parse_request, so no rewrite rule to flush.
 	 *
 	 * @param \WP $wp The current request.
 	 * @return void
@@ -205,8 +183,7 @@ class ResumeLink {
 
 		$file = get_attached_file( (int) get_option( self::OPTION ) );
 
-		// The file isn't on this server (e.g. media offloaded to a CDN): redirect.
-		// 302, temporary, so search engines keep /cv.pdf as the address.
+		// Offloaded media: 302 so /cv.pdf stays the canonical address.
 		if ( ! $file || ! is_readable( $file ) ) {
 			wp_redirect( self::attachment_url(), 302 ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- our own upload URL.
 			exit;
@@ -215,13 +192,11 @@ class ResumeLink {
 		$modified = (int) filemtime( $file );
 
 		header( 'Content-Type: application/pdf' );
-		// "inline" opens it in the browser; the filename is used if the visitor saves it.
 		header( sprintf( 'Content-Disposition: inline; filename="%s"', basename( $file ) ) );
 		header( sprintf( 'Link: <%s>; rel="canonical"', self::url() ) );
 		header( 'Cache-Control: public, max-age=' . self::MAX_AGE );
 		header( 'Last-Modified: ' . gmdate( 'D, d M Y H:i:s', $modified ) . ' GMT' );
 
-		// The browser already has this version: answer "not modified", send no file.
 		$since = isset( $_SERVER['HTTP_IF_MODIFIED_SINCE'] ) ? strtotime( sanitize_text_field( wp_unslash( $_SERVER['HTTP_IF_MODIFIED_SINCE'] ) ) ) : false;
 		if ( $since && $since >= $modified ) {
 			status_header( 304 );
@@ -231,7 +206,6 @@ class ResumeLink {
 		status_header( 200 );
 		header( 'Content-Length: ' . filesize( $file ) );
 
-		// HEAD requests (link checkers, crawlers) only want the headers.
 		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : 'get';
 		if ( 'head' !== $method ) {
 			readfile( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- streaming a PDF.
@@ -240,10 +214,7 @@ class ResumeLink {
 	}
 
 	/**
-	 * Don't show a button bound to the resume when there is no resume.
-	 *
-	 * Runs after WordPress has applied the binding, so a set resume is
-	 * already in the button's href by now.
+	 * Hide a resume-bound button when no resume is set.
 	 *
 	 * @param string $block_content The Button block's HTML.
 	 * @param array  $block         The block's data.
@@ -260,7 +231,7 @@ class ResumeLink {
 	}
 
 	/**
-	 * Drop a Buttons group left with no buttons, so it doesn't add a gap.
+	 * Drop a Buttons group left empty, so it doesn't leave a gap.
 	 *
 	 * @param string $block_content The Buttons block's HTML.
 	 * @return string

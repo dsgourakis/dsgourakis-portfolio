@@ -1,6 +1,6 @@
 <?php
 /**
- * The contact form without JavaScript: a normal form post and redirect.
+ * No-JS contact form fallback.
  *
  * @package DSG\Core
  */
@@ -8,33 +8,18 @@
 namespace DSG\Core\Contact;
 
 /**
- * Receives the form when it's posted the old way, to admin-post.php.
+ * Handles plain admin-post.php submissions and redirects back to #contact.
  *
- * With JS on, the block's script sends the form to the REST endpoint and
- * this never runs. With JS off (or failed), the browser posts the form
- * here. It's handled by the same ContactForm, then the browser is sent
- * back to the page it came from, at #contact:
- *
- * - Sent:   ?dsg_contact=sent
- * - Failed: ?dsg_contact=<key>. The key points to a short-lived transient
- *   holding the errors and what was typed, so the form can show the
- *   errors and keep the visitor's text. No personal data goes in the URL.
+ * Failures redirect with ?dsg_contact=<key>, pointing at a short-lived
+ * transient with the errors and typed values, so no personal data ends up
+ * in the URL.
  */
 class FallbackHandler {
 
-	/**
-	 * The admin-post.php action, sent as a hidden "action" field.
-	 */
 	public const ACTION = 'dsg_contact';
 
-	/**
-	 * Query argument that carries the result back to the page.
-	 */
 	public const QUERY_ARG = 'dsg_contact';
 
-	/**
-	 * How long a failed attempt's details are kept, in seconds.
-	 */
 	public const RESULT_LIFETIME = 10 * MINUTE_IN_SECONDS;
 
 	/**
@@ -53,11 +38,11 @@ class FallbackHandler {
 	 * @return void
 	 */
 	public function handle_request(): void {
-		// No nonce on purpose: see ContactEndpoint for why.
+		// No nonce on purpose: see ContactEndpoint.
 		// phpcs:disable WordPress.Security.NonceVerification.Missing
 		$input = array();
 		foreach ( array( 'name', 'email', 'message', ContactForm::HONEYPOT, ContactForm::TOKEN ) as $key ) {
-			// Each field is sanitized by ContactForm::validate().
+			// Sanitized in ContactForm::validate().
 			$input[ $key ] = isset( $_POST[ $key ] ) ? (string) wp_unslash( $_POST[ $key ] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		}
 		// phpcs:enable
@@ -105,12 +90,9 @@ class FallbackHandler {
 	/**
 	 * The result of the last fallback post, read from the current URL.
 	 *
-	 * @return array|null Null when there's none. Otherwise an array with
-	 *                    'status' ('sent' or 'error') and, for errors,
-	 *                    'message', 'fields' and 'values'.
+	 * @return array|null 'status' plus, for errors, 'message', 'fields', 'values'.
 	 */
 	public static function current_result(): ?array {
-		// Only reads a result; nothing is changed.
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$value = isset( $_GET[ self::QUERY_ARG ] ) ? sanitize_key( wp_unslash( $_GET[ self::QUERY_ARG ] ) ) : '';
 

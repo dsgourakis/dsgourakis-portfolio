@@ -7,9 +7,6 @@
  * Block Types: core/post-content
  * Description: Contact card (availability, details and the form) plus a short FAQ. For the Contact page, whose template adds the big heading above.
  *
- * The card uses the same classes as the footer's contact card, so it
- * looks the same; the footer's card is hidden on this page (style.css).
- *
  * @package DSG\Theme
  */
 

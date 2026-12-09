@@ -1,16 +1,9 @@
 /**
- * Pure helpers for the editor preview, kept apart so Jest can test them.
- */
-
-/**
- * Sort Projects the same way render.php does: by the Order field
- * (menu_order, lowest first), then newest first.
+ * Sort like Project::ORDERBY (menu_order, then newest); REST can only
+ * sort by one field.
  *
- * The REST API can only sort by one field, so the editor fetches the
- * Projects and sorts them here to match the frontend exactly.
- *
- * @param {Object[]} projects Project records from the REST API.
- * @param {number}   limit    How many to keep.
+ * @param {Object[]} projects
+ * @param {number}   limit
  * @return {Object[]} A new, sorted and trimmed array.
  */
 export function sortProjects( projects, limit ) {
@@ -24,11 +17,9 @@ export function sortProjects( projects, limit ) {
 }
 
 /**
- * Look up technology names for a Project's term IDs.
- *
- * @param {number[]} termIds Term IDs stored on the Project.
+ * @param {number[]} termIds
  * @param {Object[]} terms   All Technology terms ({ id, name }).
- * @return {string[]} Names, in the order of termIds. Unknown IDs are skipped.
+ * @return {string[]} Names; unknown IDs are skipped.
  */
 export function technologyNames( termIds = [], terms = [] ) {
 	return termIds
@@ -37,15 +28,13 @@ export function technologyNames( termIds = [], terms = [] ) {
 }
 
 /**
- * Which edges of the scrolling filter bar have chips out of view.
+ * Which edges of the filter bar have hidden chips. The 1px tolerance
+ * absorbs fractional scroll positions when zoomed.
  *
- * A 1px tolerance absorbs the fractional scroll positions some browsers
- * report when zoomed.
- *
- * @param {number} scrollLeft  How far the bar is scrolled.
- * @param {number} clientWidth The bar's visible width.
- * @param {number} scrollWidth The width of all its chips together.
- * @return {{start: boolean, end: boolean}} True for each edge with more to see.
+ * @param {number} scrollLeft
+ * @param {number} clientWidth
+ * @param {number} scrollWidth
+ * @return {{start: boolean, end: boolean}} Edges with more to see.
  */
 export function hiddenEdges( scrollLeft, clientWidth, scrollWidth ) {
 	return {
@@ -55,15 +44,14 @@ export function hiddenEdges( scrollLeft, clientWidth, scrollWidth ) {
 }
 
 /**
- * Where to scroll the filter bar so a chip is fully visible, clear of the
- * faded edges. Leaves the bar where it is when the chip already fits.
+ * scrollLeft that brings a chip fully into view, clear of the faded edges.
  *
- * @param {Object} bar             The bar's current scroll state.
- * @param {number} bar.scrollLeft  How far it is scrolled.
- * @param {number} bar.clientWidth Its visible width.
- * @param {Object} chip            The chip's position inside the bar.
- * @param {number} chip.left       Its left edge (offsetLeft).
- * @param {number} chip.width      Its width.
+ * @param {Object} bar
+ * @param {number} bar.scrollLeft
+ * @param {number} bar.clientWidth
+ * @param {Object} chip
+ * @param {number} chip.left       offsetLeft.
+ * @param {number} chip.width
  * @param {number} fade            Width of each faded edge, in px.
  * @return {number} The scrollLeft to use.
  */
@@ -81,14 +69,12 @@ export function scrollToReveal( bar, chip, fade ) {
 }
 
 /**
- * How far one click on a filter-bar arrow scrolls: most of the visible
- * width, minus both faded edges, so the chip that was half-hidden under
- * the fade ends up fully in view rather than skipped. Never less than half
- * the bar, so it still moves on a narrow bar.
+ * Arrow scroll step: the visible width minus both fades, so a half-hidden
+ * chip lands fully in view. At least half the bar.
  *
- * @param {number} clientWidth The bar's visible width.
- * @param {number} fade        Width of each faded edge, in px.
- * @return {number} The distance to scroll, in px.
+ * @param {number} clientWidth
+ * @param {number} fade
+ * @return {number} Distance in px.
  */
 export function arrowStep( clientWidth, fade ) {
 	return Math.max( clientWidth - 2 * fade, clientWidth / 2 );

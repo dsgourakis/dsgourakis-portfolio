@@ -5,13 +5,9 @@
  * Categories: banner
  * Description: Homepage intro: big heading, tagline, buttons and the monogram.
  *
- * Uses the Hero block from the dsg-core plugin.
- *
  * @package DSG\Theme
  */
 
-// Block attributes are stored as JSON in the block comment;
-// serialize_block_attributes() escapes the HTML inside them the way the editor does.
 $dsg_theme_hero_attributes = serialize_block_attributes(
 	array(
 		'heading' => sprintf(

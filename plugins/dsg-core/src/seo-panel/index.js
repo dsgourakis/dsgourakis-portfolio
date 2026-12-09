@@ -1,11 +1,4 @@
-/**
- * "Search & sharing" panel in the Page and Project editor's sidebar.
- *
- * Not a block: it has its own build entry (webpack.config.js in the repo
- * root) and is loaded by includes/Seo/Fields.php. The values are post
- * meta registered there. Every field is optional; the placeholders show
- * what will be used when one is left empty.
- */
+/** "Search & sharing" sidebar panel. Not a block, so it has its own webpack entry. */
 import { __, sprintf } from '@wordpress/i18n';
 import { useSelect } from '@wordpress/data';
 import { useEntityProp } from '@wordpress/core-data';
@@ -23,10 +16,8 @@ import { MediaUpload, MediaUploadCheck } from '@wordpress/block-editor';
 import { KEYS, LIMITS, POST_TYPES, fallback, lengthStatus } from './utils';
 
 /**
- * "42 / 60 characters", with a warning when it's too long.
- *
- * @param {string} text  The text being counted.
- * @param {number} limit About where search results cut it off.
+ * @param {string} text
+ * @param {number} limit
  * @return {string} Help text.
  */
 function lengthHelp( text, limit ) {
@@ -47,12 +38,10 @@ function lengthHelp( text, limit ) {
 }
 
 /**
- * Picks the share image (an attachment ID in the post's meta).
- *
  * @param {Object}   props
- * @param {number}   props.imageId    Current image, 0 for none.
- * @param {number}   props.fallbackId Image used when none is picked (featured image).
- * @param {Function} props.onChange   Called with the new ID.
+ * @param {number}   props.imageId
+ * @param {number}   props.fallbackId Featured image, used when none is picked.
+ * @param {Function} props.onChange
  */
 function ImageField( { imageId, fallbackId, onChange } ) {
 	const shownId = imageId || fallbackId;
@@ -144,7 +133,7 @@ function SeoFields( { postType } ) {
 				excerpt: editor.getEditedPostAttribute( 'excerpt' ),
 				featuredImage:
 					editor.getEditedPostAttribute( 'featured_media' ),
-				// Only readable by admins; the placeholder is just a hint.
+				// Settings are admin-only, so this is just a hint.
 				tagline:
 					select( 'core' ).getEntityRecord( 'root', 'site' )
 						?.description ?? '',

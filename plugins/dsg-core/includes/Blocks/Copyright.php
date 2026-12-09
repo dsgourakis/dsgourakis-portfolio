@@ -1,6 +1,6 @@
 <?php
 /**
- * The footer's copyright line, with a year that keeps itself current.
+ * Copyright line block bindings source.
  *
  * @package DSG\Core
  */
@@ -8,20 +8,10 @@
 namespace DSG\Core\Blocks;
 
 /**
- * A block bindings source: a Paragraph bound to "dsg-core/copyright" shows
- * "© <this year> <name>". The footer uses it (parts/footer.html).
- *
- * The name comes from the binding's "name" argument, or the site title:
- *
- *     {"metadata":{"bindings":{"content":{"source":"dsg-core/copyright","args":{"name":"Dimitris Sgourakis"}}}}}
- *
- * Whatever text the paragraph itself holds is only shown in the editor.
+ * Binds "© <year> <name>" to a paragraph; name falls back to the site title.
  */
 class Copyright {
 
-	/**
-	 * Block bindings source name.
-	 */
 	public const SOURCE = 'dsg-core/copyright';
 
 	/**

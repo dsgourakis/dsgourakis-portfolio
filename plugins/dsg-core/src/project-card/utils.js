@@ -1,13 +1,8 @@
 /**
- * Small pure helpers. Pure functions (same input → same output, no side effects)
- * are the easiest code to test, so they live in their own file.
- */
-
-/**
- * Turn "PHP, React ,  , WooCommerce" into [ 'PHP', 'React', 'WooCommerce' ].
+ * Parse comma-separated text into unique, trimmed names.
  *
- * @param {string} value Comma-separated text from the sidebar input.
- * @return {string[]} Trimmed, non-empty, unique technology names.
+ * @param {string} value
+ * @return {string[]} Technology names.
  */
 export function parseTechnologies( value ) {
 	const names = value
@@ -19,9 +14,7 @@ export function parseTechnologies( value ) {
 }
 
 /**
- * Turn [ 'PHP', 'React' ] back into "PHP, React" for the sidebar input.
- *
- * @param {string[]} technologies Technology names.
+ * @param {string[]} technologies
  * @return {string} Comma-separated text.
  */
 export function formatTechnologies( technologies ) {

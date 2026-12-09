@@ -1,19 +1,9 @@
 <?php
 /**
- * Contact Form: the frontend markup.
+ * Contact Form block.
  *
- * Available variables (WordPress provides them):
- * - $attributes: the block's data, as defined in block.json
- * - $content:    inner blocks' HTML (unused here)
- * - $block:      the WP_Block instance
- *
- * A real form that posts to admin-post.php, so it works without JS
- * (FallbackHandler). With JS, view.js sends it to the REST endpoint
- * instead and updates the page in place.
- *
- * The data-wp-* attributes are Interactivity API directives. WordPress
- * also runs them here on the server, so the first HTML already shows the
- * right errors and status, and the script picks up from the same state.
+ * A plain admin-post.php form so it works without JS; view.js upgrades it
+ * to the REST endpoint.
  *
  * @package DSG\Core
  */
@@ -25,7 +15,6 @@ use DSG\Core\Contact\FallbackHandler;
 $button_label    = '' !== ( $attributes['buttonLabel'] ?? '' ) ? $attributes['buttonLabel'] : __( 'Send message', 'dsg-core' );
 $success_message = '' !== ( $attributes['successMessage'] ?? '' ) ? $attributes['successMessage'] : ContactEndpoint::success_message();
 
-// Settings shared by every contact form on the page.
 wp_interactivity_state(
 	'dsg/contact-form',
 	array(
@@ -34,7 +23,7 @@ wp_interactivity_state(
 	)
 );
 
-// The result of a no-JS post, when the page was loaded right after one.
+// Result of a no-JS submission, if we just redirected back from one.
 $fallback     = FallbackHandler::current_result();
 $field_errors = array_merge(
 	array(
@@ -53,7 +42,6 @@ if ( 'sent' === ( $fallback['status'] ?? '' ) ) {
 	$status_text = $fallback['message'];
 }
 
-// This form's own state.
 $form_context = array(
 	'isSent'         => 'sent' === ( $fallback['status'] ?? '' ),
 	'isError'        => 'error' === ( $fallback['status'] ?? '' ),
@@ -64,7 +52,6 @@ $form_context = array(
 	'isSending'      => false,
 );
 
-// IDs connect labels and error messages to their fields.
 $form_id = wp_unique_id( 'dsg-contact-' );
 
 $fields = array(
@@ -131,7 +118,7 @@ $wrapper_attributes = get_block_wrapper_attributes();
 			</div>
 		<?php endforeach; ?>
 
-		<?php // Honeypot: hidden from people and screen readers, filled in by bots. ?>
+		<?php // Honeypot. ?>
 		<div class="wp-block-dsg-contact-form__trap" aria-hidden="true">
 			<label for="<?php echo esc_attr( $form_id . '-trap' ); ?>"><?php esc_html_e( 'Leave this empty', 'dsg-core' ); ?></label>
 			<input id="<?php echo esc_attr( $form_id . '-trap' ); ?>" type="text" name="<?php echo esc_attr( ContactForm::HONEYPOT ); ?>" tabindex="-1" autocomplete="off">
@@ -144,7 +131,6 @@ $wrapper_attributes = get_block_wrapper_attributes();
 				data-wp-bind--aria-disabled="context.isSending"
 			><?php echo esc_html( $button_label ); ?></button>
 
-			<?php // Read out by screen readers whenever its text changes. ?>
 			<p
 				class="wp-block-dsg-contact-form__status"
 				role="status"

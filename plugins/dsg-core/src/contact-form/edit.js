@@ -1,10 +1,3 @@
-/**
- * What the block looks like inside the editor.
- *
- * A preview of the form (the fields can't be typed in here), with the
- * button label and the success message in the sidebar. The markup
- * matches render.php so the same CSS styles both.
- */
 import { __ } from '@wordpress/i18n';
 import { useBlockProps, InspectorControls } from '@wordpress/block-editor';
 import {

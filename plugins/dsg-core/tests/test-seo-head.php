@@ -25,7 +25,7 @@ class Test_Seo_Head extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The tags Head prints for the current page.
+	 * Tags printed for the current page.
 	 *
 	 * @return string
 	 */

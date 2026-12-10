@@ -25,8 +25,7 @@ dsg-core/
 │   ├── Seo/            Meta tags, schema, robots, sitemap, editor fields
 │   ├── Navigation/     Client-side navigation (Interactivity API router)
 │   ├── Media/          WebP image sizes
-│   ├── Settings/       The resume PDF setting and /cv.pdf
-│   └── Analytics/      Cloudflare Web Analytics beacon
+│   └── Settings/       The resume PDF setting and /cv.pdf
 ├── src/                Blocks (one folder per block) and editor scripts, in React
 ├── assets/             Frontend scripts that aren't blocks
 └── tests/              PHPUnit tests

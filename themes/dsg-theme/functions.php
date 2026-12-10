@@ -19,8 +19,26 @@ function dsg_theme_enqueue_styles() {
 		array(),
 		wp_get_theme()->get( 'Version' )
 	);
+
+	// Giving WordPress the file path lets it print the CSS inline instead of
+	// as a render-blocking <link> (see dsg_theme_styles_inline_size_limit()).
+	wp_style_add_data( 'dsg-theme', 'path', get_stylesheet_directory() . '/style.css' );
 }
 add_action( 'wp_enqueue_scripts', 'dsg_theme_enqueue_styles' );
+
+/**
+ * Raise the inline CSS budget so no stylesheet blocks rendering.
+ *
+ * Core's 20 KB default leaves the theme's style.css and the navigation
+ * block's stylesheet as separate requests, which hold up the first paint
+ * on mobile. Inlined, the whole page renders from the HTML response.
+ *
+ * @return int Bytes.
+ */
+function dsg_theme_styles_inline_size_limit() {
+	return 80000;
+}
+add_filter( 'styles_inline_size_limit', 'dsg_theme_styles_inline_size_limit' );
 
 /**
  * Theme supports.
